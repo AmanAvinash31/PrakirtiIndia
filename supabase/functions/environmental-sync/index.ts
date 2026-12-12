@@ -114,6 +114,108 @@ async function syncGbif() {
     return {source,status:"success",fetched,inserted};
   } catch(e) { const msg=String(e); await logFinish(run,source,"failed",fetched,inserted,msg); throw e; }
 }
+
+async function mapLimit<T, R>(items: T[], concurrency: number, worker: (item: T) => Promise<R>): Promise<R[]> {
+  const results: R[] = new Array(items.length);
+  let next = 0;
+  const runners = Array.from({length: Math.min(concurrency, items.length)}, async () => {
+    while (true) {
+      const index = next++;
+      if (index >= items.length) return;
+      results[index] = await worker(items[index]);
+    }
+  });
+  await Promise.all(runners);
+  return results;
+}
+async function syncOpenAQ() {
+  const key = Deno.env.get("OPENAQ_API_KEY");
+  if (!key) return {source:"openaq",status:"skipped",reason:"OPENAQ_API_KEY is not configured"};
+  const source = "openaq";
+  await registerSource(source,"OpenAQ Ground Monitoring Network","https://api.openaq.org/v3/","ground_air_quality");
+  const run = await logStart(source);
+  let fetched = 0, inserted = 0, failures = 0;
+  try {
+    const headers = {"X-API-Key":key,"Accept":"application/json"};
+    const locationsRes = await fetch("https://api.openaq.org/v3/locations?iso=IN&limit=100&page=1&order_by=id&sort_order=desc", {headers});
+    if (!locationsRes.ok) throw new Error("OpenAQ locations failed ("+locationsRes.status+"): "+(await locationsRes.text()).slice(0,300));
+    const locationsPayload = await locationsRes.json();
+    const locations = (locationsPayload.results ?? []).filter((l:any) => Number.isInteger(l.id));
+    const locationRows = locations.map((l:any) => ({
+      external_id:l.id, name:l.name ?? ("OpenAQ location "+l.id), locality:l.locality ?? null,
+      country_code:l.country?.code ?? "IN", timezone:l.timezone ?? null,
+      provider_name:l.provider?.name ?? null, owner_name:l.owner?.name ?? null,
+      latitude:l.coordinates?.latitude ?? null, longitude:l.coordinates?.longitude ?? null,
+      is_mobile:Boolean(l.isMobile), is_monitor:l.isMonitor !== false,
+      first_seen_at:l.datetimeFirst?.utc ?? null, last_seen_at:l.datetimeLast?.utc ?? null,
+      source_url:"https://explore.openaq.org/locations/"+l.id, raw_data:l,
+      synced_at:new Date().toISOString(), updated_at:new Date().toISOString()
+    }));
+    fetched += locationRows.length;
+    inserted += await upsert("openaq_locations",locationRows,"external_id");
+
+    const sensorRows:Record<string,unknown>[] = [];
+    for (const l of locations) {
+      for (const s of (l.sensors ?? [])) {
+        if (!Number.isInteger(s.id) || !Number.isInteger(l.id)) continue;
+        sensorRows.push({
+          external_id:s.id, location_external_id:l.id, name:s.name ?? null,
+          parameter_name:s.parameter?.name ?? "unknown",
+          parameter_display_name:s.parameter?.displayName ?? null,
+          parameter_units:s.parameter?.units ?? null,
+          parameter_description:s.parameter?.description ?? null,
+          manufacturer_name:s.manufacturer?.name ?? null,
+          model_name:s.instrument?.name ?? null, is_mobile:Boolean(l.isMobile),
+          raw_data:s, synced_at:new Date().toISOString(), updated_at:new Date().toISOString()
+        });
+      }
+    }
+    fetched += sensorRows.length;
+    inserted += await upsert("openaq_sensors",sensorRows,"external_id");
+
+    const locationResults = await mapLimit(locations,8,async (l:any) => {
+      try {
+        const res = await fetch("https://api.openaq.org/v3/locations/"+l.id+"/latest",{headers});
+        if (!res.ok) throw new Error("latest "+res.status);
+        const payload = await res.json();
+        const sensorMap = new Map<number,any>((l.sensors ?? []).map((s:any)=>[s.id,s]));
+        const rows = (payload.results ?? []).flatMap((m:any) => {
+          const sensorId = Number(m.sensorsId);
+          const sensor = sensorMap.get(sensorId);
+          const observed = m.datetime?.utc;
+          const value = Number(m.value);
+          if (!Number.isInteger(sensorId) || !observed || !Number.isFinite(value) || !Number.isFinite(Date.parse(observed))) return [];
+          const lat = m.coordinates?.latitude ?? l.coordinates?.latitude ?? null;
+          const lon = m.coordinates?.longitude ?? l.coordinates?.longitude ?? null;
+          return [{
+            sensor_external_id:sensorId, location_external_id:l.id,
+            parameter_name:sensor?.parameter?.name ?? "unknown",
+            parameter_units:sensor?.parameter?.units ?? null, value,
+            observed_at:new Date(observed).toISOString(), latitude:lat, longitude:lon,
+            source_url:"https://explore.openaq.org/locations/"+l.id,
+            raw_data:m
+          }];
+        });
+        return {rows,failed:false};
+      } catch (e) {
+        return {rows:[],failed:true,error:String(e)};
+      }
+    });
+    const measurementRows = locationResults.flatMap(x=>x.rows);
+    failures = locationResults.filter(x=>x.failed).length;
+    fetched += measurementRows.length;
+    inserted += await upsert("openaq_measurements",measurementRows,"sensor_external_id,observed_at");
+    const status = failures ? "partial" : "success";
+    const err = failures ? failures+" location latest requests failed" : undefined;
+    await logFinish(run,source,status,fetched,inserted,err);
+    return {source,status,locations:locationRows.length,sensors:sensorRows.length,measurements:measurementRows.length,failed_locations:failures,upserted:inserted};
+  } catch(e) {
+    const msg=String(e);
+    await logFinish(run,source,"failed",fetched,inserted,msg);
+    throw e;
+  }
+}
+
 async function syncFirms() {
   const key=Deno.env.get("NASA_FIRMS_MAP_KEY");
   if(!key) return {source:"nasa_firms",status:"skipped",reason:"NASA_FIRMS_MAP_KEY is not configured"};
@@ -139,7 +241,7 @@ Deno.serve(async (req:Request)=>{
     const authRes=await db(`environmental_sync_auth?select=token_hash&token_hash=eq.${hash}&active=eq.true`);
     if(!authRes.ok || (await authRes.json()).length===0) return json({error:"Unauthorized"},401);
     const results=[]; const errors=[];
-    for(const fn of [syncOpenMeteo,syncEonet,syncGbif,syncFirms]) {
+    for(const fn of [syncOpenMeteo,syncEonet,syncGbif,syncOpenAQ,syncFirms]) {
       try { results.push(await fn()); } catch(e) { errors.push(String(e)); }
     }
     return json({ok:errors.length===0,results,errors,completed_at:new Date().toISOString()},errors.length?207:200);
