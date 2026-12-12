@@ -44,7 +44,7 @@ jobs:
                   if not page.exists():
                       continue
                   published = page.read_text(encoding="utf-8")
-                  published = re.sub(r'((?:href|src)=[\"\'])/(?!/)', r'\\1/PrakirtiIndia/', published)
+                  published = re.sub(r'((?:href|src)=[\"\'])/(?!/)', r'\g<1>/PrakirtiIndia/', published)
                   page.write_text(published, encoding="utf-8")
               print("Applied GitHub Pages project-base path to published HTML")
           PY
