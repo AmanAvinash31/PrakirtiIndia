@@ -1,0 +1,147 @@
+import "jsr:@supabase/functions-js/edge-runtime.d.ts";
+
+const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
+const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+const PUBLISHABLE_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
+const encoder = new TextEncoder();
+
+const CITIES = [
+  { id:"delhi", name:"Delhi", lat:28.6139, lon:77.2090 },
+  { id:"mumbai", name:"Mumbai", lat:19.0760, lon:72.8777 },
+  { id:"kolkata", name:"Kolkata", lat:22.5726, lon:88.3639 },
+  { id:"chennai", name:"Chennai", lat:13.0827, lon:80.2707 },
+  { id:"bengaluru", name:"Bengaluru", lat:12.9716, lon:77.5946 },
+  { id:"hyderabad", name:"Hyderabad", lat:17.3850, lon:78.4867 },
+  { id:"pune", name:"Pune", lat:18.5204, lon:73.8567 },
+  { id:"ahmedabad", name:"Ahmedabad", lat:23.0225, lon:72.5714 },
+  { id:"jaipur", name:"Jaipur", lat:26.9124, lon:75.7873 },
+  { id:"lucknow", name:"Lucknow", lat:26.8467, lon:80.9462 },
+  { id:"bhopal", name:"Bhopal", lat:23.2599, lon:77.4126 },
+  { id:"kochi", name:"Kochi", lat:9.9312, lon:76.2673 },
+  { id:"guwahati", name:"Guwahati", lat:26.1445, lon:91.7362 },
+  { id:"srinagar", name:"Srinagar", lat:34.0837, lon:74.7973 }
+];
+
+function json(data: unknown, status = 200) {
+  return new Response(JSON.stringify(data), { status, headers: { "content-type":"application/json", "access-control-allow-origin":"*", "access-control-allow-headers":"authorization, x-client-info, apikey, content-type, x-cron-secret" } });
+}
+async function sha256(value: string) {
+  const digest = await crypto.subtle.digest("SHA-256", encoder.encode(value));
+  return [...new Uint8Array(digest)].map(x=>x.toString(16).padStart(2,"0")).join("");
+}
+async function db(path: string, init: RequestInit = {}) {
+  const headers = new Headers(init.headers);
+  headers.set("apikey", SERVICE_KEY);
+  headers.set("authorization", `Bearer ${SERVICE_KEY}`);
+  headers.set("content-type", "application/json");
+  return fetch(`${SUPABASE_URL}/rest/v1/${path}`, { ...init, headers });
+}
+async function upsert(table: string, rows: Record<string, unknown>[], conflict: string) {
+  if (!rows.length) return 0;
+  let count = 0;
+  for (let i=0; i<rows.length; i+=250) {
+    const res = await db(`${table}?on_conflict=${conflict}`, {
+      method:"POST", headers:{"Prefer":"resolution=merge-duplicates,return=minimal"},
+      body:JSON.stringify(rows.slice(i,i+250))
+    });
+    if (!res.ok) throw new Error(`${table} upsert failed (${res.status}): ${(await res.text()).slice(0,500)}`);
+    count += Math.min(250, rows.length-i);
+  }
+  return count;
+}
+async function logStart(source_id: string) {
+  const r=await db("data_sync_logs",{method:"POST",headers:{"Prefer":"return=representation"},body:JSON.stringify({source_id,status:"running"})});
+  if(!r.ok) throw new Error("Unable to create sync log: "+await r.text());
+  return (await r.json())[0].id as number;
+}
+async function logFinish(id:number,source_id:string,status:string,fetched:number,inserted:number,error?:string) {
+  await db(`data_sync_logs?id=eq.${id}`,{method:"PATCH",body:JSON.stringify({completed_at:new Date().toISOString(),status,records_fetched:fetched,records_inserted:inserted,error_message:error??null})});
+  await db(`data_sources?id=eq.${source_id}`,{method:"PATCH",body:JSON.stringify({last_synced_at:new Date().toISOString(),last_status:status,last_error:error??null,updated_at:new Date().toISOString()})});
+}
+async function registerSource(id:string,name:string,url:string,category:string) {
+  const r=await db("data_sources?on_conflict=id",{method:"POST",headers:{"Prefer":"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({id,name,provider_url:url,category,enabled:true})});
+  if(!r.ok) throw new Error("Unable to register source "+id+": "+await r.text());
+}
+async function syncOpenMeteo() {
+  const source="open_meteo"; await registerSource(source,"Open-Meteo Air Quality & Weather","https://open-meteo.com/","air_quality_weather");
+  const run=await logStart(source); let fetched=0,inserted=0;
+  try {
+    const airRows:Record<string,unknown>[]=[]; const weatherRows:Record<string,unknown>[]=[];
+    for (const c of CITIES) {
+      const [airRes,weatherRes]=await Promise.all([
+        fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${c.lat}&longitude=${c.lon}&current=european_aqi,us_aqi,pm2_5,pm10,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone&timezone=UTC`),
+        fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,wind_speed_10m,wind_direction_10m,weather_code&timezone=UTC`)
+      ]);
+      if(!airRes.ok) throw new Error(`Open-Meteo air quality failed for ${c.name}: ${airRes.status}`);
+      if(!weatherRes.ok) throw new Error(`Open-Meteo weather failed for ${c.name}: ${weatherRes.status}`);
+      const a=await airRes.json(), w=await weatherRes.json();
+      if(a.current) airRows.push({source_id:source,location_id:c.id,location_name:c.name,country_code:"IN",latitude:c.lat,longitude:c.lon,observed_at:new Date(a.current.time).toISOString(),european_aqi:a.current.european_aqi,us_aqi:a.current.us_aqi,pm2_5:a.current.pm2_5,pm10:a.current.pm10,carbon_monoxide:a.current.carbon_monoxide,nitrogen_dioxide:a.current.nitrogen_dioxide,sulphur_dioxide:a.current.sulphur_dioxide,ozone:a.current.ozone});
+      if(w.current) weatherRows.push({source_id:source,location_id:c.id,location_name:c.name,country_code:"IN",latitude:c.lat,longitude:c.lon,observed_at:new Date(w.current.time).toISOString(),temperature_c:w.current.temperature_2m,relative_humidity_pct:w.current.relative_humidity_2m,apparent_temperature_c:w.current.apparent_temperature,precipitation_mm:w.current.precipitation,wind_speed_kmh:w.current.wind_speed_10m,wind_direction_deg:w.current.wind_direction_10m,weather_code:w.current.weather_code});
+    }
+    fetched=airRows.length+weatherRows.length;
+    inserted=await upsert("air_quality_readings",airRows,"source_id,location_id,observed_at");
+    inserted+=await upsert("weather_readings",weatherRows,"source_id,location_id,observed_at");
+    await logFinish(run,source,"success",fetched,inserted);
+    return {source,status:"success",fetched,inserted};
+  } catch(e) { const msg=String(e); await logFinish(run,source,"failed",fetched,inserted,msg); throw e; }
+}
+async function syncEonet() {
+  const source="nasa_eonet"; await registerSource(source,"NASA Earth Observatory Natural Event Tracker","https://eonet.gsfc.nasa.gov/","natural_events");
+  const run=await logStart(source); let fetched=0,inserted=0;
+  try {
+    const res=await fetch("https://eonet.gsfc.nasa.gov/api/v3/events?status=open&limit=200");
+    if(!res.ok) throw new Error("NASA EONET failed: "+res.status);
+    const payload=await res.json(); const rows=(payload.events??[]).map((e:any)=>{
+      const g=(e.geometry??[]).filter((x:any)=>x.type==="Point").slice(-1)[0];
+      const coords=g?.coordinates;
+      return {source_id:source,external_id:String(e.id),title:e.title,category:e.categories?.[0]?.title??null,description:e.description??null,event_status:e.closed?"closed":"open",event_date:g?.date??null,longitude:Array.isArray(coords)?coords[0]:null,latitude:Array.isArray(coords)?coords[1]:null,source_url:e.sources?.[0]?.url??null,raw_data:e,updated_at:new Date().toISOString()};
+    });
+    fetched=rows.length; inserted=await upsert("natural_events",rows,"source_id,external_id");
+    await logFinish(run,source,"success",fetched,inserted);
+    return {source,status:"success",fetched,inserted};
+  } catch(e) { const msg=String(e); await logFinish(run,source,"failed",fetched,inserted,msg); throw e; }
+}
+async function syncGbif() {
+  const source="gbif"; await registerSource(source,"GBIF Biodiversity Occurrence API","https://api.gbif.org/v1/","biodiversity");
+  const run=await logStart(source); let fetched=0,inserted=0;
+  try {
+    const res=await fetch("https://api.gbif.org/v1/occurrence/search?country=IN&hasCoordinate=true&limit=300&offset=0");
+    if(!res.ok) throw new Error("GBIF API failed: "+res.status);
+    const payload=await res.json();
+    const rows=(payload.results??[]).filter((o:any)=>Number.isFinite(o.decimalLatitude)&&Number.isFinite(o.decimalLongitude)).map((o:any)=>({source_id:source,external_id:String(o.key),scientific_name:o.scientificName??null,common_name:o.vernacularName??null,kingdom:o.kingdom??null,taxon_rank:o.taxonRank??null,observed_at:o.eventDate?new Date(o.eventDate).toISOString():null,latitude:o.decimalLatitude,longitude:o.decimalLongitude,locality:o.locality??null,basis_of_record:o.basisOfRecord??null,source_url:o.key?`https://www.gbif.org/occurrence/${o.key}`:null,raw_data:o}));
+    fetched=rows.length; inserted=await upsert("biodiversity_observations",rows,"source_id,external_id");
+    await logFinish(run,source,"success",fetched,inserted);
+    return {source,status:"success",fetched,inserted};
+  } catch(e) { const msg=String(e); await logFinish(run,source,"failed",fetched,inserted,msg); throw e; }
+}
+async function syncFirms() {
+  const key=Deno.env.get("NASA_FIRMS_MAP_KEY");
+  if(!key) return {source:"nasa_firms",status:"skipped",reason:"NASA_FIRMS_MAP_KEY is not configured"};
+  const source="nasa_firms"; await registerSource(source,"NASA FIRMS Active Fire Data","https://firms.modaps.eosdis.nasa.gov/","fire");
+  const run=await logStart(source); let fetched=0,inserted=0;
+  try {
+    const url=`https://firms.modaps.eosdis.nasa.gov/api/area/csv/${key}/VIIRS_SNPP_NRT/68,6,98,36/1`;
+    const res=await fetch(url); if(!res.ok) throw new Error("NASA FIRMS failed: "+res.status);
+    const csv=(await res.text()).trim().split(/\r?\n/); const headers=csv.shift()?.split(",")??[];
+    const rows=csv.map(line=>{const v=line.split(",");const o=Object.fromEntries(headers.map((h,i)=>[h,v[i]]));const lat=Number(o.latitude),lon=Number(o.longitude);const dt=String(o.acq_date??"")+"T"+String(o.acq_time??"0000").padStart(4,"0").slice(0,2)+":"+String(o.acq_time??"0000").padStart(4,"0").slice(2,4)+":00Z";return {source_id:source,external_id:[o.latitude,o.longitude,o.acq_date,o.acq_time,o.satellite].join("_"),latitude:lat,longitude:lon,detected_at:dt,confidence:o.confidence??null,brightness:o.bright_ti4?Number(o.bright_ti4):null,satellite:o.satellite??null,instrument:o.instrument??null,frp:o.frp?Number(o.frp):null,country_code:"IN",raw_data:o};}).filter((r:any)=>Number.isFinite(r.latitude)&&Number.isFinite(r.longitude)&&!Number.isNaN(Date.parse(r.detected_at)));
+    fetched=rows.length; inserted=await upsert("fire_detections",rows,"source_id,external_id");
+    await logFinish(run,source,"success",fetched,inserted);
+    return {source,status:"success",fetched,inserted};
+  } catch(e) { const msg=String(e); await logFinish(run,source,"failed",fetched,inserted,msg); throw e; }
+}
+Deno.serve(async (req:Request)=>{
+  if(req.method==="OPTIONS") return new Response("ok",{headers:{"access-control-allow-origin":"*","access-control-allow-headers":"authorization, x-client-info, apikey, content-type, x-cron-secret","access-control-allow-methods":"POST, OPTIONS"}});
+  if(req.method!=="POST") return json({error:"POST required"},405);
+  const supplied=req.headers.get("x-cron-secret")??"";
+  if(!supplied) return json({error:"Unauthorized"},401);
+  try {
+    const hash=await sha256(supplied);
+    const authRes=await db(`environmental_sync_auth?select=token_hash&token_hash=eq.${hash}&active=eq.true`);
+    if(!authRes.ok || (await authRes.json()).length===0) return json({error:"Unauthorized"},401);
+    const results=[]; const errors=[];
+    for(const fn of [syncOpenMeteo,syncEonet,syncGbif,syncFirms]) {
+      try { results.push(await fn()); } catch(e) { errors.push(String(e)); }
+    }
+    return json({ok:errors.length===0,results,errors,completed_at:new Date().toISOString()},errors.length?207:200);
+  } catch(e) { return json({error:"Sync failed",detail:String(e)},500); }
+});
