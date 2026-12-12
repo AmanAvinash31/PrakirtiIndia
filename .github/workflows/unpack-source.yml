@@ -29,6 +29,9 @@ jobs:
           source_dir="/tmp/prakirti-v9/prakirti-bharat"
           test -d "$source_dir"
           rsync -a --exclude='.git/' "$source_dir/" ./
+          # The connected GitHub App cannot push workflow-file changes.
+          # Keep the application source, but defer these workflow files for manual setup.
+          rm -f .github/workflows/data-sync.yml .github/workflows/pages.yml .github/workflows/tests.yml
           rm -f "$archive"
       - name: Commit extracted source
         shell: bash
