@@ -1,9 +1,8 @@
-/* Per-environment settings. The anon key is public by design and is
-   protected by Row Level Security. Never put the service role key here. */
+/* Per-environment settings. The publishable key is public by design and protected by Row Level Security. Never put a Supabase secret/service-role key here. */
 window.PB = {
-  SUPABASE_URL: "https://YOUR_PROJECT.supabase.co",
-  SUPABASE_ANON_KEY: "YOUR_ANON_PUBLIC_KEY",
-  FUNCTIONS_BASE: "https://YOUR_PROJECT.supabase.co/functions/v1",
+  SUPABASE_URL: "https://vwzjbzfqpgzydbgiztmh.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_0qqdFqFXaEvN3zI1UejAFg_Rmo7k4HL",
+  FUNCTIONS_BASE: "https://vwzjbzfqpgzydbgiztmh.supabase.co/functions/v1",
   TURNSTILE_SITE_KEY: "",
   SITE_ORIGIN: "https://prakirtibharat.org",
 
