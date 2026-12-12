@@ -157,6 +157,13 @@
   }
 
   function normalise(path) {
+    // GitHub Pages project sites include the repository name in the URL.
+    // Strip it before matching the site's internal route table.
+    if (location.hostname.endsWith("github.io") && path.indexOf("/PrakirtiIndia/") === 0) {
+      path = path.slice("/PrakirtiIndia".length) || "/";
+    } else if (location.hostname.endsWith("github.io") && path === "/PrakirtiIndia") {
+      path = "/";
+    }
     path = path.replace(/\/index\.html$/, "/");
     if (path.length > 1) path = path.replace(/\/+$/, "/");
     if (!/\/$/.test(path) && path !== "/404") path += "/";
