@@ -36,6 +36,17 @@ jobs:
               target.parent.mkdir(parents=True, exist_ok=True)
               shutil.copy2(source, target)
           print(f"Prepared {len(routes)} routes: {routes}")
+          # GitHub Pages project sites live below /<repository>/, unlike custom domains.
+          # Rewrite only the published HTML so root-relative CSS, JS and navigation resolve.
+          if not (root / "CNAME").exists():
+              import re
+              for page in [source, *root.glob("*/index.html")]:
+                  if not page.exists():
+                      continue
+                  published = page.read_text(encoding="utf-8")
+                  published = re.sub(r'((?:href|src)=[\"\'])/(?!/)', r'\\1/PrakirtiIndia/', published)
+                  page.write_text(published, encoding="utf-8")
+              print("Applied GitHub Pages project-base path to published HTML")
           PY
       - name: Configure Pages
         uses: actions/configure-pages@v5
