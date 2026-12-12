@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Prakirti Bharat Admin</title>
+<link href="https://fonts.googleapis.com/css2?
+family=Bricolage+Grotesque:opsz,wght@12..96,600;700&family=Hind:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="./admin.css">
+</head>
+<body>
+<header class="top">
+  <div>
+    <p class="eyebrow">Prakirti Bharat</p>
+    <h1>Data Admin</h1>
+    <p class="muted">Draft records, verify sources and control what appears on the public website.</p>
+  </div>
+  <div class="auth-box">
+    <span id="userEmail">Not signed in</span>
+    <button id="loginBtn" class="btn" type="button">Sign in</button>
+    <button id="logoutBtn" class="btn secondary" type="button" hidden>Sign out</button>
+  </div>
+</header>
+
+<main id="app" hidden>
+  <nav class="tabs" aria-label="Admin sections">
+    <button class="tab active" type="button" data-table="impact_metrics">Impact metrics</button>
+    <button class="tab" type="button" data-table="projects">Projects</button>
+    <button class="tab" type="button" data-table="events">Events</button>
+    <button class="tab" type="button" data-table="resources">Resources</button>
+    <button class="tab" type="button" data-table="partners">Partners</button>
+    <button class="tab" type="button" data-table="environment_reports">Issue reports</button>
+    <button class="tab" type="button" data-table="volunteer_registrations">Volunteers</button>
+    <button class="tab" type="button" data-table="data_review_log">Review log</button>
+  </nav>
+
+  <section class="panel">
+    <div class="panel-head">
+      <div>
+        <h2 id="sectionTitle">Impact metrics</h2>
+        <p id="sectionHint" class="muted">Published records require a source, a verifier and a review date.</p>
+      </div>
+      <button id="newBtn" class="btn" type="button">New record</button>
+    </div>
+    <div id="alert" class="alert" hidden></div>
+    <div id="tableWrap" class="table-wrap"></div>
+  </section>
+
+  <section id="formPanel" class="drawer" hidden>
+    <div class="drawer-head">
+      <h2 id="formTitle">Edit record</h2>
+      <button id="closeFormBtn" class="icon-btn" type="button" aria-label="Close form">&times;</button>
+    </div>
+    <form id="recordForm" novalidate></form>
+  </section>
+</main>
+
+<section id="signedOut" class="signed-out">
+  <h2>Sign in required</h2>
+  <p>Use the admin email approved for Prakirti Bharat. You will receive a magic link by email.</p>
+</section>
+
+<script src="../assets/config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./admin.js"></script>
+</body>
+</html>

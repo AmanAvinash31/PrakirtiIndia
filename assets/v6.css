@@ -1,0 +1,71 @@
+
+/* Prakirti Bharat V6 — inner-page experience system */
+:root{--pb-deep:#0e3023;--pb-moss:#315e43;--pb-mint:#e6eee2;--pb-gold:#e5a452}
+.page .hero-sm{padding:76px 0 68px;background:linear-gradient(115deg,#eaf0e5 0%,#f7f8f2 58%,#e2eadc 100%);border-bottom:1px solid rgba(20,55,35,.08);overflow:hidden}
+.page .hero-sm>.wrap{position:relative}
+.page .hero-sm>.wrap:after{content:"";position:absolute;width:300px;height:300px;border:1px solid rgba(38,91,55,.14);border-radius:50%;right:2%;top:-120px;box-shadow:0 0 0 28px rgba(38,91,55,.035),0 0 0 64px rgba(38,91,55,.025);pointer-events:none}
+.page .hero-sm h1{font-size:clamp(2.8rem,5.5vw,5rem);line-height:1.02;max-width:13ch;color:var(--pb-deep);letter-spacing:-.075em;margin:10px 0 20px}
+.page .hero-sm .lead{max-width:67ch;font-size:1.08rem;color:#596d60;line-height:1.8}
+.page .hero-sm .eyebrow{display:inline-flex;align-items:center;gap:10px;color:#527b57}
+.page .hero-sm .eyebrow:before{content:"";width:25px;height:2px;background:var(--pb-gold)}
+.page .sec.pt20{padding-top:52px}
+#page-projects .discovery-panel{display:grid;grid-template-columns:1.25fr .75fr;min-height:300px;border-radius:28px;overflow:hidden;background:#123b2b;color:#fff;box-shadow:0 24px 65px rgba(12,48,31,.15);margin-bottom:34px}
+#page-projects .discovery-map{padding:clamp(28px,4vw,48px);position:relative;isolation:isolate;background:radial-gradient(circle at 15% 85%,rgba(170,208,130,.2),transparent 40%),linear-gradient(135deg,#16452f,#0c3023)}
+#page-projects .discovery-map:after{content:"";position:absolute;z-index:-1;width:270px;height:270px;right:4%;top:6%;border:1px solid rgba(228,239,211,.2);border-radius:50%;box-shadow:0 0 0 30px rgba(228,239,211,.035),0 0 0 70px rgba(228,239,211,.025)}
+#page-projects .section-kicker{font-size:.7rem;text-transform:uppercase;letter-spacing:.16em;font-weight:800;color:#c2dba4;margin-bottom:16px}
+#page-projects .discovery-map h3{font-size:clamp(1.8rem,3vw,2.7rem);line-height:1.08;max-width:12ch;color:#fff}
+#page-projects .discovery-map p{color:#c7d8ca;max-width:44ch}
+#page-projects .state-cloud{display:flex;flex-wrap:wrap;gap:8px;margin-top:25px}
+#page-projects .state-cloud button{border:1px solid rgba(255,255,255,.26);border-radius:99px;background:rgba(255,255,255,.07);color:#f4f8f1;padding:8px 13px;font:600 .78rem var(--body);transition:.2s}
+#page-projects .state-cloud button:hover,#page-projects .state-cloud button[aria-pressed=true]{background:#d9e9b9;color:#173d2b;border-color:#d9e9b9}
+#page-projects .discovery-copy{padding:clamp(28px,4vw,48px);background:#e8efdf;color:#183d2b;display:flex;flex-direction:column;justify-content:center}
+#page-projects #projectCountHeadline{font:800 clamp(2.8rem,5vw,4.5rem) var(--display);letter-spacing:-.08em;line-height:1;color:#1c6847}
+#page-projects .discovery-copy p{color:#5e7162;font-size:.92rem}
+#page-projects .discovery-copy .impact-note{border-top:1px solid rgba(21,62,39,.16);padding-top:14px;margin-top:12px;font-size:.78rem}
+#page-projects .filters,#page-take-action .filters{display:flex;align-items:center;gap:12px;padding:14px;background:#fff;border:1px solid var(--pb-line);border-radius:18px;box-shadow:0 8px 30px rgba(19,54,35,.045);margin:0 0 26px}
+#page-projects .filters select,#page-take-action .filters select{min-height:48px;border:1px solid rgba(25,66,44,.15);border-radius:12px;background:#f8faf5;color:#213c2c;padding:0 42px 0 15px;font:600 .9rem var(--body);min-width:190px}
+#page-projects .filters select:focus,#page-take-action .filters select:focus{outline:3px solid rgba(184,215,122,.55);border-color:#55805f}
+#page-projects #projectList,#page-take-action #volunteerList{align-items:stretch}
+#page-projects .pcard,#page-projects .card,#page-take-action .card{border-radius:22px;padding:25px;background:linear-gradient(155deg,#fff,#fbfcf8);box-shadow:0 10px 32px rgba(19,54,35,.055)}
+#page-projects .pcard:hover,#page-projects .card:hover,#page-take-action .card:hover{box-shadow:0 20px 42px rgba(19,54,35,.12);border-color:rgba(57,111,69,.28)}
+#page-projects .states{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:10px}
+#page-projects .states>*{border-radius:14px;background:#fff;border:1px solid var(--pb-line);padding:14px}
+#page-issues .narrow{max-width:900px}
+#page-issues #issueAccordions{display:grid;gap:12px}
+#page-issues #issueAccordions details,#page-resources #faqAccordions details{background:#fff;border:1px solid rgba(25,66,44,.11);border-radius:18px;padding:0 22px;box-shadow:0 8px 25px rgba(19,54,35,.035);transition:border-color .2s,box-shadow .2s}
+#page-issues #issueAccordions details[open],#page-resources #faqAccordions details[open]{border-color:rgba(48,111,68,.35);box-shadow:0 15px 34px rgba(19,54,35,.08)}
+#page-issues #issueAccordions summary,#page-resources #faqAccordions summary{list-style:none;cursor:pointer;position:relative;padding:22px 42px 22px 0;font:750 1.1rem var(--display);color:#173d2b}
+#page-issues #issueAccordions summary::-webkit-details-marker,#page-resources #faqAccordions summary::-webkit-details-marker{display:none}
+#page-issues #issueAccordions summary:after,#page-resources #faqAccordions summary:after{content:"+";position:absolute;right:0;top:50%;transform:translateY(-50%);width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#eaf1e4;color:#24583a;font-size:1.2rem}
+#page-issues #issueAccordions details[open] summary:after,#page-resources #faqAccordions details[open] summary:after{content:"−";background:#1b6544;color:white}
+#page-issues #issueAccordions details>*:not(summary),#page-resources #faqAccordions details>*:not(summary){color:#5c6e61;line-height:1.8}
+#page-issues .note{border-left:3px solid #dca15b;background:#f1f4eb;padding:18px 20px;border-radius:0 12px 12px 0;color:#53685a}
+#page-take-action .sec.pt20{padding-top:46px}
+#page-take-action h2{margin-bottom:22px}
+#page-take-action .sec[id]{scroll-margin-top:105px}
+#page-take-action .sec.pt20+.sec{border-top:1px solid rgba(25,66,44,.08)}
+#page-take-action form{background:#fff;border:1px solid rgba(25,66,44,.12);border-radius:22px;padding:clamp(20px,3vw,34px);box-shadow:0 12px 35px rgba(19,54,35,.055)}
+#page-take-action input,#page-take-action select,#page-take-action textarea{border-radius:11px;border:1px solid rgba(25,66,44,.18);background:#fbfcf8;padding:13px 14px}
+#page-take-action input:focus,#page-take-action select:focus,#page-take-action textarea:focus{outline:3px solid rgba(184,215,122,.5);border-color:#4e8059}
+#page-resources #resourceList .card{border-radius:20px;padding:25px}
+#page-resources #faqAccordions{display:grid;gap:10px}
+#page-about .hero{padding-top:78px}
+#page-about .hero h1{max-width:12ch}
+#page-about .sec.alt .grid{align-items:stretch}
+#page-about .sec.alt .card{border-radius:20px;background:#fff}
+.page .sec h2{color:#173d2b}
+.page .sec .sub{max-width:68ch}
+.page .lk,.page .v3-text-link{font-weight:750;color:#216744;text-decoration-thickness:1px;text-underline-offset:4px}
+.page .lk:hover,.page .v3-text-link:hover{color:#b8752f}
+@media(max-width:760px){
+ .page .hero-sm{padding:54px 0 48px}
+ .page .hero-sm>.wrap:after{right:-120px;top:-105px;width:220px;height:220px}
+ .page .hero-sm h1{font-size:clamp(2.45rem,12vw,3.6rem);max-width:11ch}
+ #page-projects .discovery-panel{grid-template-columns:1fr}
+ #page-projects .discovery-copy{min-height:190px}
+ #page-projects .filters,#page-take-action .filters{align-items:stretch;flex-direction:column}
+ #page-projects .filters select,#page-take-action .filters select{width:100%;min-width:0}
+ #page-issues #issueAccordions details,#page-resources #faqAccordions details{padding:0 16px}
+ #page-issues #issueAccordions summary,#page-resources #faqAccordions summary{font-size:1rem;padding:19px 40px 19px 0}
+}
+@media(prefers-reduced-motion:reduce){#page-projects .pcard,#page-projects .card,#page-take-action .card{transition:none}}
