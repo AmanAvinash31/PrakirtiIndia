@@ -82,3 +82,11 @@
 - Corrected contrast for the white homepage signal strip and white map legend. Previously these white surfaces retained several pale text/icon colors inherited from the older dark-green panels.
 - Kept layout values, hover behavior and responsive breakpoints intact while consolidating the cascade.
 - Browser screenshot comparison is still required to verify the visual result at desktop and mobile sizes.
+
+
+## CSS consolidation rollback — build checker caught a parser regression
+- The attempted automated merge of 15 duplicate root CSS selectors introduced a malformed declaration. GitHub Actions caught it at PostCSS parsing before artifact upload or Pages deployment.
+- The malformed consolidation was reverted to the last known-good stylesheet. The contrast corrections for the white homepage metric strip and map legend were reapplied directly to their original rules.
+- The failed build was on commit `65bf466173c79899776866af1d40beda6e50a6c8`; the restoration is now in main at `0a90eaaf86ebb120f006f91baf3473e7d55c49fc`.
+- The failed run did not upload a Pages artifact or deploy the broken stylesheet.
+- Root-selector consolidation is not complete and remains an open engineering task. A fresh successful build of the restored main commit is still required before release sign-off.
