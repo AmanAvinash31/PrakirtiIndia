@@ -55,15 +55,36 @@ async function logStart(source_id: string) {
   return (await r.json())[0].id as number;
 }
 async function logFinish(id:number,source_id:string,status:string,fetched:number,inserted:number,error?:string) {
-  await db(`data_sync_logs?id=eq.${id}`,{method:"PATCH",body:JSON.stringify({completed_at:new Date().toISOString(),status,records_fetched:fetched,records_inserted:inserted,error_message:error??null})});
-  await db(`data_sources?id=eq.${source_id}`,{method:"PATCH",body:JSON.stringify({last_synced_at:new Date().toISOString(),last_status:status,last_error:error??null,updated_at:new Date().toISOString()})});
+  const completed=new Date(); const completedAt=completed.toISOString();
+  await db(`data_sync_logs?id=eq.${id}`,{method:"PATCH",body:JSON.stringify({completed_at:completedAt,status,records_fetched:fetched,records_inserted:inserted,error_message:error??null})});
+  const sr=await db(`data_sources?select=sync_frequency_minutes,consecutive_failures&id=eq.${source_id}`);
+  const source=(await sr.json())[0]??{}; const frequency=Number(source.sync_frequency_minutes)||180; const ok=status==="success";
+  const update:Record<string,unknown>={last_synced_at:completedAt,last_status:status,last_error:error??null,next_sync_at:new Date(completed.getTime()+frequency*60000).toISOString(),consecutive_failures:ok?0:(Number(source.consecutive_failures)||0)+1,updated_at:completedAt};
+  if(ok) update.last_success_at=completedAt;
+  await db(`data_sources?id=eq.${source_id}`,{method:"PATCH",body:JSON.stringify(update)});
 }
 async function registerSource(id:string,name:string,url:string,category:string) {
-  const r=await db("data_sources?on_conflict=id",{method:"POST",headers:{"Prefer":"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({id,name,provider_url:url,category,enabled:true})});
+  const r=await db("data_sources?on_conflict=id",{method:"POST",headers:{"Prefer":"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({id,name,provider_url:url,category})});
   if(!r.ok) throw new Error("Unable to register source "+id+": "+await r.text());
+}
+async function shouldRun(source_id:string):Promise<string|null> {
+  const r=await db(`data_sources?select=enabled,last_success_at,sync_frequency_minutes&id=eq.${source_id}`);
+  if(!r.ok) throw new Error("Unable to read source schedule: "+await r.text());
+  const rows=await r.json(); const source=rows[0];
+  if(!source) throw new Error("Source is not registered: "+source_id);
+  if(!source.enabled) return "Source is disabled in the registry";
+  if(source.last_success_at) {
+    const dueAt=Date.parse(source.last_success_at)+(Number(source.sync_frequency_minutes)||180)*60000;
+    if(Date.now()<dueAt) return "Not due until "+new Date(dueAt).toISOString();
+  }
+  return null;
+}
+async function markSourceSkipped(source_id:string,reason:string) {
+  await db(`data_sources?id=eq.${source_id}`,{method:"PATCH",body:JSON.stringify({last_status:"skipped",last_error:reason,updated_at:new Date().toISOString()})});
 }
 async function syncOpenMeteo() {
   const source="open_meteo"; await registerSource(source,"Open-Meteo Air Quality & Weather","https://open-meteo.com/","air_quality_weather");
+  const gate=await shouldRun(source); if(gate) return {source,status:"skipped",reason:gate};
   const run=await logStart(source); let fetched=0,inserted=0;
   try {
     const airRows:Record<string,unknown>[]=[]; const weatherRows:Record<string,unknown>[]=[];
@@ -87,6 +108,7 @@ async function syncOpenMeteo() {
 }
 async function syncEonet() {
   const source="nasa_eonet"; await registerSource(source,"NASA Earth Observatory Natural Event Tracker","https://eonet.gsfc.nasa.gov/","natural_events");
+  const gate=await shouldRun(source); if(gate) return {source,status:"skipped",reason:gate};
   const run=await logStart(source); let fetched=0,inserted=0;
   try {
     const res=await fetch("https://eonet.gsfc.nasa.gov/api/v3/events?status=open&limit=200");
@@ -103,6 +125,7 @@ async function syncEonet() {
 }
 async function syncGbif() {
   const source="gbif"; await registerSource(source,"GBIF Biodiversity Occurrence API","https://api.gbif.org/v1/","biodiversity");
+  const gate=await shouldRun(source); if(gate) return {source,status:"skipped",reason:gate};
   const run=await logStart(source); let fetched=0,inserted=0;
   try {
     const res=await fetch("https://api.gbif.org/v1/occurrence/search?country=IN&hasCoordinate=true&limit=300&offset=0");
@@ -129,10 +152,11 @@ async function mapLimit<T, R>(items: T[], concurrency: number, worker: (item: T)
   return results;
 }
 async function syncOpenAQ() {
-  const key = Deno.env.get("OPENAQ_API_KEY");
-  if (!key) return {source:"openaq",status:"skipped",reason:"OPENAQ_API_KEY is not configured"};
   const source = "openaq";
   await registerSource(source,"OpenAQ Ground Monitoring Network","https://api.openaq.org/v3/","ground_air_quality");
+  const key = Deno.env.get("OPENAQ_API_KEY");
+  if (!key) { await markSourceSkipped(source,"OPENAQ_API_KEY is not configured"); return {source,status:"skipped",reason:"OPENAQ_API_KEY is not configured"}; }
+  const gate=await shouldRun(source); if(gate) return {source,status:"skipped",reason:gate};
   const run = await logStart(source);
   let fetched = 0, inserted = 0, failures = 0;
   try {
@@ -217,9 +241,10 @@ async function syncOpenAQ() {
 }
 
 async function syncFirms() {
-  const key=Deno.env.get("NASA_FIRMS_MAP_KEY");
-  if(!key) return {source:"nasa_firms",status:"skipped",reason:"NASA_FIRMS_MAP_KEY is not configured"};
   const source="nasa_firms"; await registerSource(source,"NASA FIRMS Active Fire Data","https://firms.modaps.eosdis.nasa.gov/","fire");
+  const key=Deno.env.get("NASA_FIRMS_MAP_KEY");
+  if(!key) { await markSourceSkipped(source,"NASA_FIRMS_MAP_KEY is not configured"); return {source,status:"skipped",reason:"NASA_FIRMS_MAP_KEY is not configured"}; }
+  const gate=await shouldRun(source); if(gate) return {source,status:"skipped",reason:gate};
   const run=await logStart(source); let fetched=0,inserted=0;
   try {
     const url=`https://firms.modaps.eosdis.nasa.gov/api/area/csv/${key}/VIIRS_SNPP_NRT/68,6,98,36/1`;

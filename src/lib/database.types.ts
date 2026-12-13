@@ -1,4 +1,3 @@
-// Generated from the Prakirti Bharat Supabase public schema. Regenerate after schema changes.
 export type Json =
   | string
   | number
@@ -221,39 +220,51 @@ export type Database = {
       data_sources: {
         Row: {
           category: string
+          consecutive_failures: number
           created_at: string
           enabled: boolean
           id: string
           last_error: string | null
           last_status: string | null
+          last_success_at: string | null
           last_synced_at: string | null
           name: string
+          next_sync_at: string | null
           provider_url: string | null
+          sync_frequency_minutes: number
           updated_at: string
         }
         ComputedFields: never
         Insert: {
           category: string
+          consecutive_failures?: number
           created_at?: string
           enabled?: boolean
           id: string
           last_error?: string | null
           last_status?: string | null
+          last_success_at?: string | null
           last_synced_at?: string | null
           name: string
+          next_sync_at?: string | null
           provider_url?: string | null
+          sync_frequency_minutes?: number
           updated_at?: string
         }
         Update: {
           category?: string
+          consecutive_failures?: number
           created_at?: string
           enabled?: boolean
           id?: string
           last_error?: string | null
           last_status?: string | null
+          last_success_at?: string | null
           last_synced_at?: string | null
           name?: string
+          next_sync_at?: string | null
           provider_url?: string | null
+          sync_frequency_minutes?: number
           updated_at?: string
         }
         Relationships: []
