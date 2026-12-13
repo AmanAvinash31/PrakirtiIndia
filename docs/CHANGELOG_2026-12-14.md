@@ -112,3 +112,14 @@
 - Controlled sync log: 400 of 400 GBIF records fetched across 2 pages; 400 coordinate-valid records upserted; `truncated=false`; no source errors.
 - Live biodiversity table now contains 700 occurrence rows and 416 distinct scientific names. The newest observation is 6 December 2026; 400 rows are in the rolling 14-day observation window.
 - Historical rows from the previous feed remain in the table; recent records are added idempotently by GBIF occurrence key.
+
+
+## Observation freshness in biodiversity storyboards
+- The Insights biodiversity card now computes age from the latest GBIF `eventDate` independently of the provider sync timestamp.
+- It explicitly distinguishes observation-date freshness from ingestion/sync health, avoiding a "healthy source" label being mistaken for recent field observations.
+
+
+## Cross-dataset integrity audit
+- Live audit found zero missing or invalid coordinates and zero missing observation timestamps in the 126 air-quality, 140 weather, 206 natural-event and 700 biodiversity rows.
+- OpenAQ's 591 stored measurements have no missing parameter names, units, values or timestamps, and no negative values; they represent 77 locations and 591 distinct sensors.
+- These are row-integrity checks on currently stored samples, not proof of national completeness, measurement accuracy or full provider coverage.
