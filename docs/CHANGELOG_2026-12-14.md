@@ -49,3 +49,12 @@
 - Standardized Insights timestamps to UTC to match the page's stated convention.
 - Added a keyboard skip link, visible focus indicators, accessible mobile-navigation expanded state and explicit controls for issue disclosure panels.
 - Latest source files are committed on main. Browser-level screen-reader, keyboard and mobile visual verification remains pending.
+
+
+## NASA FIRMS validation — deployed and verified
+- Confirmed from NASA FIRMS documentation that a valid no-detection response is a header-only CSV. Therefore zero rows can be a legitimate empty result, not necessarily a credential or connectivity failure.
+- Hardened the Edge Function to require the expected CSV columns before declaring a request successful. Unexpected HTTP-200 response bodies now fail visibly instead of becoming false empty successes.
+- Added sync metadata for sensor, geographic bounding box, one-day query window, validated CSV headers and `empty_result`.
+- Deployed `environmental-sync` Edge Function version 15 (ACTIVE; custom cron-secret authentication retained).
+- Triggered a controlled production verification. NASA FIRMS returned HTTP-successful valid CSV headers and zero detections for the configured VIIRS_SNPP_NRT India-region one-day query. Sync log 36 records `empty_result=true`, 0 fetched, 0 inserted, status success and zero consecutive failures.
+- Restored/retained the configured 180-minute refresh cadence. No inference of zero fire risk is made.
