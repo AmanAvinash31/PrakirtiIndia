@@ -74,8 +74,9 @@ The change was applied to production and verified by querying pg_policies. The S
 ### Remaining database/security work
 - Six SECURITY DEFINER helper functions remain callable by authenticated users. These functions are referenced by RLS policies and role checks; do not revoke them blindly. Review their bodies, return values, search_path and direct RPC exposure. A safer longer-term design is to move authorization helpers into a non-exposed schema while granting only the required role execution.
 - citext and pg_net are installed in public and are flagged by Supabase. Plan a controlled extension-schema move after checking all dependent objects.
-- The repository currently has no npm lockfile and the workflow uses npm install; dependency resolution is therefore not fully reproducible between builds. Add and commit package-lock.json, use npm ci, and pin/update dependencies through reviewed PRs.
-- The React package scripts expose build/dev/preview only; no unit, component, accessibility or end-to-end test command is configured. The CI workflow prints npm audit output but uses a non-blocking command (npm audit --json || true). Add blocking severity thresholds after current dependency findings are triaged.
+- The repository currently has no npm lockfile and the workflow uses npm install; dependency resolution is therefore not fully reproducible between builds. Add and commit package-lock.json and use npm ci.
+- The React package scripts expose build/dev/preview only; no unit, component, accessibility or end-to-end test command is configured.
+- The first CI audit found 2 React Router advisories (1 moderate, 1 high), including a high-severity ReDoS advisory affecting React Router versions below 7.18.3 (GHSA-x8j4-g9rr-8j87). This branch pins react-router-dom 7.18.7 and changes CI to fail on high-severity npm audit findings. React Router's official changelog states v7 supports React 18 and Node 20; the current code uses declarative BrowserRouter/Routes APIs. Verify the updated build and smoke-test all routes before release.
 
 - Nine indexes are currently reported unused. Most affected tables are empty or small. Do not drop them solely on this warning; reassess after real query volume and EXPLAIN (ANALYZE, BUFFERS) evidence.
 - Keep checking public views for security_invoker and review grants whenever a new view/table is exposed.
