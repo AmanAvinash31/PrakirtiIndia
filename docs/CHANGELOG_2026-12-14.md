@@ -105,3 +105,10 @@
 - Added bounded pagination (up to three 300-record pages) so the current 400-record window is fully retrieved without exceeding GBIF's documented page size.
 - Metadata now records total matches, actual returned rows, valid-coordinate rows, number of pages requested and whether the bounded cap truncated the query.
 - The next controlled run will verify all 400 records, expected newest event date and final biodiversity row count.
+
+
+## GBIF rolling-window pagination — production verified
+- Deployed `environmental-sync` Edge Function version 17 (ACTIVE).
+- Controlled sync log: 400 of 400 GBIF records fetched across 2 pages; 400 coordinate-valid records upserted; `truncated=false`; no source errors.
+- Live biodiversity table now contains 700 occurrence rows and 416 distinct scientific names. The newest observation is 6 December 2026; 400 rows are in the rolling 14-day observation window.
+- Historical rows from the previous feed remain in the table; recent records are added idempotently by GBIF occurrence key.
