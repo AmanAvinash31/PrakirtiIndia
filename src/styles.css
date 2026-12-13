@@ -274,3 +274,73 @@
 @media(max-width:900px){.projects-grid-v2{grid-template-columns:repeat(2,minmax(0,1fr))}.projects-control-v2{gap:13px}}
 @media(max-width:650px){.projects-intro-v2{grid-template-columns:1fr;gap:14px;margin-bottom:23px;padding-bottom:22px}.projects-intro-v2 h2{font-size:46px}.projects-intro-v2>p{font-size:11px}.projects-control-v2{grid-template-columns:1fr auto;gap:12px;padding:13px}.projects-count-v2 b{font-size:28px}.projects-search-v2{grid-column:1/-1;grid-row:2}.projects-live-v2{grid-column:2;grid-row:1}.projects-results-v2{font-size:7px}.projects-results-v2 span:last-child{display:none}.projects-grid-v2{grid-template-columns:1fr;gap:10px}.project-visual-v2{height:190px}.project-card-body-v2{padding:18px}.project-card-body-v2 h3{font-size:26px}.projects-integrity-v2{grid-template-columns:22px 1fr;padding:17px;gap:10px}.projects-integrity-v2>a{grid-column:2}.projects-integrity-v2 b{font-size:18px}}
 
+
+
+/* TAKE ACTION V2 — clear participation journeys */
+.action-intro-v2{display:grid;grid-template-columns:1fr .9fr;gap:9%;align-items:end;margin:0 0 29px;padding-bottom:28px;border-bottom:1px solid #d9dfd4}
+.action-index-v2{font-size:9px;letter-spacing:.16em;color:#829477;font-weight:700;margin-bottom:19px}
+.action-intro-v2 h2,.action-events-head-v2 h2,.action-forms-heading-v2 h2{font:400 clamp(42px,5vw,62px)/.98 var(--serif);letter-spacing:-.03em;color:#1d3b2d;margin:0}
+.action-intro-v2 h2 em,.action-events-head-v2 h2 em,.action-forms-heading-v2 h2 em{font-weight:400;color:#879878}
+.action-intro-v2>p{font-size:12px;line-height:1.9;color:#6d796f;margin:0 0 5px;max-width:445px}
+.action-paths-v2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 52px}
+.action-path-v2{position:relative;min-height:190px;padding:22px;background:#e8ebe2;border:1px solid #dce1d6;display:flex;flex-direction:column;color:#294536;transition:transform .2s,border-color .2s}
+.action-path-v2:hover{transform:translateY(-3px);border-color:#b7c8ae}
+.action-path-v2>span{position:absolute;right:17px;top:16px;font-size:8px;letter-spacing:.12em;color:#91a087}
+.action-path-v2>svg{width:25px;height:25px;stroke-width:1.4;color:#7c9471;margin-bottom:20px}
+.action-path-v2>b{font:400 23px/1.1 var(--serif);margin-bottom:8px}
+.action-path-v2>small{font-size:9px;line-height:1.7;color:#728074;max-width:240px}
+.action-path-v2>i{display:flex;align-items:center;gap:7px;margin-top:auto;padding-top:17px;font-size:8px;letter-spacing:.12em;text-transform:uppercase;font-style:normal;color:#597452}
+.action-events-v2{margin-bottom:54px}
+.action-events-head-v2{display:flex;justify-content:space-between;align-items:end;gap:18px;margin-bottom:18px}
+.action-events-head-v2 .eyebrow{margin-bottom:12px}
+.action-events-head-v2 h2{font-size:42px}
+.action-count-v2{font-size:8px;letter-spacing:.13em;color:#81917f;white-space:nowrap;padding-bottom:5px}
+.action-event-grid-v2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.action-event-card-v2{display:grid;grid-template-columns:75px 1fr;gap:18px;padding:18px;background:#e8ebe2;border:1px solid #dce1d6}
+.action-event-date-v2{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#dce4d7;min-height:100px;color:#637b5c}
+.action-event-date-v2 span{font-size:8px;letter-spacing:.14em;text-transform:uppercase}
+.action-event-date-v2 b{font:400 32px/.95 var(--serif);color:#2e4b37;margin:4px 0}
+.action-event-date-v2 small{font-size:8px;color:#82917e}
+.action-event-meta-v2{display:flex;flex-wrap:wrap;gap:8px}
+.action-event-meta-v2 span{font-size:7px;letter-spacing:.1em;color:#81917e}
+.action-event-info-v2 h3{font:400 22px/1.15 var(--serif);color:#294536;margin:10px 0 7px}
+.action-event-info-v2 p{font-size:9px;line-height:1.6;color:#6f7b70;margin:0 0 7px}
+.action-event-info-v2>small{font-size:8px;color:#849183}
+.action-event-empty-v2{min-height:140px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:26px;background:#e8ebe2;border:1px solid #dce1d6;color:#7c9075}
+.action-event-empty-v2>svg{width:23px;height:23px;margin-bottom:10px;stroke-width:1.4}
+.action-event-empty-v2>b{font:400 22px var(--serif);color:#294536}
+.action-event-empty-v2>p{font-size:9px;line-height:1.7;color:#728074;max-width:420px;margin:7px 0 0}
+.action-forms-heading-v2{padding:30px 0 18px;border-top:1px solid #d9dfd4}
+.action-forms-heading-v2 .eyebrow{margin-bottom:12px}
+.action-forms-heading-v2 h2{font-size:43px}
+.action-forms-heading-v2>p{font-size:10px;line-height:1.7;color:#718073;margin:10px 0 0}
+.action-forms-v2 .notice-panel{margin:0 0 17px;padding:17px 20px;background:#f0eee4;border:1px solid #e1ddcd}
+.action-forms-v2 .notice-panel b{font:400 20px var(--serif);color:#5c573e}
+.action-forms-v2 .notice-panel p{font-size:9px;line-height:1.7;color:#77715f;margin:5px 0 0}
+.action-forms-v2 .action-layout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.action-forms-v2 .action-card{padding:24px;background:#e8ebe2;border:1px solid #dce1d6;min-width:0;scroll-margin-top:90px}
+.action-forms-v2 .action-card>small{font-size:8px;letter-spacing:.14em;color:#819477;font-weight:700}
+.action-forms-v2 .action-card h2{font:400 28px/1.05 var(--serif);color:#294536;margin:14px 0 9px}
+.action-forms-v2 .action-card>p{font-size:9px;line-height:1.8;color:#728074;margin:0 0 19px}
+.action-forms-v2 .action-card form{display:flex;flex-direction:column;gap:11px}
+.action-forms-v2 .action-card .field{display:flex;flex-direction:column;gap:6px;font-size:8px;letter-spacing:.04em;color:#657566}
+.action-forms-v2 .action-card input:not([type=checkbox]):not([type=file]),.action-forms-v2 .action-card select,.action-forms-v2 .action-card textarea{width:100%;min-width:0;min-height:38px;padding:9px 10px;background:#f4f4ed;border:1px solid #d5ddd1;border-radius:0;color:#344b3a;font:inherit;font-size:10px}
+.action-forms-v2 .action-card textarea{resize:vertical}
+.action-forms-v2 .action-card .check{display:flex;align-items:flex-start;gap:8px;font-size:8px;line-height:1.6;color:#6c796e}
+.action-forms-v2 .action-card .check input{margin:1px 0 0;accent-color:#627d5c}
+.action-forms-v2 .action-card .btn{align-self:flex-start;padding:11px 15px;background:#294536;color:#f3f2e9;border:0;font-size:9px;letter-spacing:.04em}
+.action-forms-v2 .action-card .btn:disabled{opacity:.55;cursor:not-allowed}
+.action-forms-v2 .action-card .small{font-size:8px;color:#83917f;margin:0}
+.action-forms-v2 .form-message{font-size:9px;line-height:1.6;color:#496b4c}
+.action-forms-v2 .form-message.error{color:#a04f43}
+.action-safety-v2{display:grid;grid-template-columns:24px 1fr auto;align-items:center;gap:13px;margin-top:25px;padding:20px 22px;background:#e5e9df;border:1px solid #d7dfd1;color:#819374}
+.action-safety-v2>svg{width:21px;height:21px}
+.action-safety-v2 b{font:400 19px var(--serif);color:#294536}
+.action-safety-v2 p{font-size:9px;line-height:1.7;color:#6e7c70;margin:4px 0 0}
+.action-safety-v2>a{display:flex;align-items:center;gap:6px;white-space:nowrap;font-size:9px;font-weight:700;color:#435d48}
+.action-donation-v2{margin-top:12px;padding:19px 22px;background:#f0eee4;border:1px solid #e1ddcd}
+.action-donation-v2>span{font-size:7px;letter-spacing:.14em;color:#9a8e69}
+.action-donation-v2>b{display:block;font:400 20px var(--serif);color:#5c573e;margin:7px 0 4px}
+.action-donation-v2>p{font-size:9px;line-height:1.7;color:#77715f;margin:0}
+@media(max-width:850px){.action-event-grid-v2{grid-template-columns:1fr}}
+@media(max-width:650px){.action-intro-v2{grid-template-columns:1fr;gap:13px;padding-bottom:22px}.action-intro-v2 h2{font-size:46px}.action-intro-v2>p{font-size:11px}.action-paths-v2{grid-template-columns:1fr;gap:8px;margin-bottom:38px}.action-path-v2{min-height:145px;padding:18px}.action-path-v2>svg{margin-bottom:12px}.action-path-v2>b{font-size:22px}.action-events-head-v2{align-items:start;flex-direction:column;gap:10px}.action-events-head-v2 h2{font-size:37px}.action-event-card-v2{grid-template-columns:61px 1fr;gap:12px;padding:12px}.action-event-date-v2{min-height:90px}.action-event-date-v2 b{font-size:28px}.action-forms-heading-v2 h2{font-size:38px}.action-forms-v2 .action-layout{grid-template-columns:1fr}.action-forms-v2 .action-card{padding:20px}.action-safety-v2{grid-template-columns:22px 1fr;padding:16px;gap:9px}.action-safety-v2>a{grid-column:2}.action-donation-v2{padding:17px}}
