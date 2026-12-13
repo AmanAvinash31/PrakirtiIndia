@@ -134,11 +134,12 @@ async function syncGbif() {
     const since=new Date(Date.now()-13*24*60*60*1000).toISOString().slice(0,10);
     const pageLimit=300,maxPages=3;
     const allResults:any[]=[];
-    let apiTotalCount=0;
+    let apiTotalCount=0,pagesRequested=0;
     for(let page=0;page<maxPages;page++){
       const params=new URLSearchParams({country:"IN",hasCoordinate:"true",eventDate:since+","+today,limit:String(pageLimit),offset:String(page*pageLimit)});
       const res=await fetch("https://api.gbif.org/v1/occurrence/search?"+params.toString(),{headers:{"Accept":"application/json","User-Agent":"PrakirtiBharat/1.0"}});
       if(!res.ok) throw new Error("GBIF API failed: "+res.status+" on page "+(page+1));
+      pagesRequested++;
       const payload=await res.json();
       apiTotalCount=Number(payload.count??0);
       const pageResults=Array.isArray(payload.results)?payload.results:[];
@@ -148,7 +149,7 @@ async function syncGbif() {
     const rows=allResults.filter((o:any)=>Number.isFinite(o.decimalLatitude)&&Number.isFinite(o.decimalLongitude)).map((o:any)=>({source_id:source,external_id:String(o.key),scientific_name:o.scientificName??null,common_name:o.vernacularName??null,kingdom:o.kingdom??null,taxon_rank:o.taxonRank??null,observed_at:o.eventDate?new Date(o.eventDate).toISOString():null,latitude:o.decimalLatitude,longitude:o.decimalLongitude,locality:o.locality??null,basis_of_record:o.basisOfRecord??null,source_url:o.key?"https://www.gbif.org/occurrence/"+o.key:null,raw_data:o}));
     fetched=rows.length; inserted=await upsert("biodiversity_observations",rows,"source_id,external_id");
     const latestObservationAt=rows.map((r:any)=>r.observed_at).filter(Boolean).sort().slice(-1)[0]??null;
-    const metadata={query_window_days:14,event_date_from:since,event_date_to:today,api_total_count:apiTotalCount,returned_count:allResults.length,coordinate_valid_count:rows.length,latest_observation_at:latestObservationAt,empty_result:rows.length===0,truncated:apiTotalCount>allResults.length,pages_requested:Math.min(maxPages,Math.ceil(apiTotalCount/pageLimit))};
+    const metadata={query_window_days:14,event_date_from:since,event_date_to:today,api_total_count:apiTotalCount,returned_count:allResults.length,coordinate_valid_count:rows.length,latest_observation_at:latestObservationAt,empty_result:rows.length===0,truncated:apiTotalCount>allResults.length,pages_requested:pagesRequested};
     await logFinish(run,source,"success",fetched,inserted,undefined,metadata);
     return {source,status:"success",fetched,inserted,metadata};
   } catch(e) { const msg=String(e); await logFinish(run,source,"failed",fetched,inserted,msg); throw e; }
