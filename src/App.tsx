@@ -84,9 +84,9 @@ const highestAqi=signalRows[0];
 const warmestSnapshot=[...weather.data].filter(r=>r.temperature_c!=null).sort((a,b)=>Number(b.temperature_c)-Number(a.temperature_c))[0];
 const eventMix=Object.entries(events.data.reduce((acc:Record<string,number>,r:R)=>{const k=String(r.category||"Unclassified");acc[k]=(acc[k]||0)+1;return acc;},{})).sort((a,b)=>b[1]-a[1]);
 const uniqueTaxa=new Set(bio.data.map(r=>r.scientific_name).filter(Boolean)).size;
-const groundLocations=new Set(openaq.data.map(r=>r.location_external_id||r.location_id).filter(Boolean)).size;
-const latestBio=bio.data.map(r=>r.observed_at).filter(Boolean).sort().at(-1);
-const latestGround=openaq.data.map(r=>r.observed_at).filter(Boolean).sort().at(-1);
+const groundLocations=new Set(openaq.data.map(r=>r.location_external_id).filter(Boolean)).size;
+const latestBio=bio.data.map(r=>r.observed_at).filter(Boolean).sort().slice(-1)[0];
+const latestGround=openaq.data.map(r=>r.observed_at).filter(Boolean).sort().slice(-1)[0];
 
 const allErrors=[air.error,weather.error,events.error,bio.error,fires.error,openaq.error].filter(Boolean);
 const total=air.data.length+weather.data.length+events.data.length+bio.data.length+fires.data.length+openaq.data.length;
