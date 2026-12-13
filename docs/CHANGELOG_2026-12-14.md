@@ -74,3 +74,11 @@
 - Verified as the `anon` role that the exact public source-health query succeeds and returns the six enabled source records.
 - Verified that anonymous SELECT on `last_error` fails with permission denied, while `service_role` retains table SELECT for Edge Functions and the admin monitor.
 - Re-ran Supabase security advisors. The data-source column exposure is addressed; remaining warnings are three intentionally RLS-locked operational tables, two extensions in public, and six authenticated-callable SECURITY DEFINER role helpers requiring a separate least-privilege/RLS dependency review.
+
+
+## Homepage CSS consolidation and contrast correction
+- Parsed the stylesheet's top-level rules and found 15 duplicate root selectors introduced by a later override block.
+- Merged the later declarations into their original rule blocks and removed the duplicate blocks. Root-level duplicate selector count is now zero; responsive media-query variants remain intentionally separate.
+- Corrected contrast for the white homepage signal strip and white map legend. Previously these white surfaces retained several pale text/icon colors inherited from the older dark-green panels.
+- Kept layout values, hover behavior and responsive breakpoints intact while consolidating the cascade.
+- Browser screenshot comparison is still required to verify the visual result at desktop and mobile sizes.
