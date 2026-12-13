@@ -31,3 +31,12 @@
 6. Review SECURITY DEFINER helper bodies/search_path and move internal helpers out of the exposed schema safely.
 7. Add verified fire-feed coverage diagnostics and distinguish valid empty responses from filter/window limitations.
 8. Build a proper city/region comparison and time-series narrative only after data completeness and comparable units are established.
+
+
+## Follow-on: public source-health transparency
+- Added a live source-health panel to the Insights page using a read-only, allow-listed query against the existing RLS-protected `data_sources` table.
+- The frontend selects only source name/category, enabled state, last status, last successful sync, expected interval, next sync and consecutive failure count. It does not request `last_error`, provider URLs, credentials or sync-log payloads.
+- Each source is classified from its last recorded success, configured cadence and failure counter as Healthy, Delayed or Needs attention. The panel explicitly says sync health is not data completeness or observation freshness.
+- Production registry audit showed six enabled providers with successful status and zero consecutive failures at the time of the query: Open-Meteo, GBIF, USGS, NASA FIRMS, OpenAQ and NASA EONET. Their configured cadence is 180 minutes.
+- This is a frontend-only read path; no new database view, table, policy or secret exposure was introduced.
+- Pending verification: latest merged-main GitHub Actions build and deployed Pages status; browser visual/functional review remains outstanding.
