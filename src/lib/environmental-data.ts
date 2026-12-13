@@ -31,7 +31,7 @@ export async function fetchEnvironmentalRows<T extends EnvironmentalTable>(
     .abortSignal(signal ?? new AbortController().signal);
 
   if (error) throw error;
-  return (data ?? []) as EnvironmentalRow<T>[];
+  return (data ?? []) as unknown as EnvironmentalRow<T>[];
 }
 
 async function readDirectory<T extends PublicDirectoryTable>(
@@ -46,7 +46,7 @@ async function readDirectory<T extends PublicDirectoryTable>(
     .abortSignal(signal ?? new AbortController().signal);
 
   if (error) throw error;
-  return data ?? [];
+  return (data ?? []) as unknown as Views[T]["Row"][];
 }
 
 /** Public-facing views keep draft/admin-only content out of the website query path. */
