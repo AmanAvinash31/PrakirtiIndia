@@ -138,6 +138,50 @@ async function syncGbif() {
   } catch(e) { const msg=String(e); await logFinish(run,source,"failed",fetched,inserted,msg); throw e; }
 }
 
+async function syncUsgsEarthquakes() {
+  const source="usgs_earthquakes";
+  await registerSource(source,"USGS Earthquake Hazards Program","https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_week.geojson","earthquakes");
+  const gate=await shouldRun(source);
+  if(gate) return {source,status:"skipped",reason:gate};
+  const run=await logStart(source);
+  let fetched=0,inserted=0;
+  try {
+    const res=await fetch("https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_week.geojson",{headers:{"Accept":"application/geo+json"}});
+    if(!res.ok) throw new Error("USGS earthquake feed failed: "+res.status);
+    const payload=await res.json();
+    const rows=(payload.features??[]).flatMap((feature:any)=>{
+      const p=feature.properties??{};
+      const coords=feature.geometry?.coordinates;
+      if(!Array.isArray(coords)||coords.length<2) return [];
+      const longitude=Number(coords[0]),latitude=Number(coords[1]),depthKm=Number(coords[2]);
+      // India-region bounding box. Border-region events are intentionally retained and identified as source records.
+      if(!Number.isFinite(latitude)||!Number.isFinite(longitude)||latitude<6||latitude>38||longitude<68||longitude>98) return [];
+      if(!Number.isFinite(Number(p.time))) return [];
+      return [{
+        source_id:source,
+        external_id:String(feature.id),
+        title:String(p.title??"Earthquake"),
+        category:"Earthquake",
+        description:[p.place,p.mag!=null?"Magnitude "+p.mag:null,Number.isFinite(depthKm)?"Depth "+depthKm+" km":null].filter(Boolean).join(" · "),
+        event_status:String(p.status??"reported"),
+        event_date:new Date(Number(p.time)).toISOString(),
+        latitude,longitude,
+        source_url:p.url??null,
+        raw_data:feature,
+        updated_at:new Date().toISOString()
+      }];
+    });
+    fetched=rows.length;
+    inserted=await upsert("natural_events",rows,"source_id,external_id");
+    await logFinish(run,source,"success",fetched,inserted);
+    return {source,status:"success",fetched,inserted};
+  } catch(e) {
+    const msg=String(e);
+    await logFinish(run,source,"failed",fetched,inserted,msg);
+    throw e;
+  }
+}
+
 async function mapLimit<T, R>(items: T[], concurrency: number, worker: (item: T) => Promise<R>): Promise<R[]> {
   const results: R[] = new Array(items.length);
   let next = 0;
@@ -266,7 +310,7 @@ Deno.serve(async (req:Request)=>{
     const authRes=await db(`environmental_sync_auth?select=token_hash&token_hash=eq.${hash}&active=eq.true`);
     if(!authRes.ok || (await authRes.json()).length===0) return json({error:"Unauthorized"},401);
     const results=[]; const errors=[];
-    for(const fn of [syncOpenMeteo,syncEonet,syncGbif,syncOpenAQ,syncFirms]) {
+    for(const fn of [syncOpenMeteo,syncEonet,syncGbif,syncUsgsEarthquakes,syncOpenAQ,syncFirms]) {
       try { results.push(await fn()); } catch(e) { errors.push(String(e)); }
     }
     return json({ok:errors.length===0,results,errors,completed_at:new Date().toISOString()},errors.length?207:200);
