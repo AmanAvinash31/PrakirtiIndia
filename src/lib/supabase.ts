@@ -7,5 +7,5 @@ const supabasePublishableKey = import.meta.env.VITE_SUPABASE_ANON_KEY ?? "sb_pub
 // Publishable keys are designed for browser use. Database permissions and RLS
 // remain the security boundary; never put a service-role/secret key here.
 export const supabase = createClient<Database>(supabaseUrl, supabasePublishableKey, {
-  auth: { persistSession: false },
+  auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
 });
