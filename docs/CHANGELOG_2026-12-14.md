@@ -40,3 +40,12 @@
 - Production registry audit showed six enabled providers with successful status and zero consecutive failures at the time of the query: Open-Meteo, GBIF, USGS, NASA FIRMS, OpenAQ and NASA EONET. Their configured cadence is 180 minutes.
 - This is a frontend-only read path; no new database view, table, policy or secret exposure was introduced.
 - Pending verification: latest merged-main GitHub Actions build and deployed Pages status; browser visual/functional review remains outstanding.
+
+
+## Follow-on: interpretation and accessibility safeguards
+- Renamed the homepage fire metric from "Fire Alerts" to "Fire detections" and stated that satellite-feed coverage varies.
+- Made the fire storyboard narrative respond to the live query result: an empty result is not described as no risk; a non-empty result is not described as ground verification.
+- Reframed the homepage river feature as the issue topic "Water systems", avoiding the appearance of an unverified named programme.
+- Standardized Insights timestamps to UTC to match the page's stated convention.
+- Added a keyboard skip link, visible focus indicators, accessible mobile-navigation expanded state and explicit controls for issue disclosure panels.
+- Latest source files are committed on main. Browser-level screen-reader, keyboard and mobile visual verification remains pending.
