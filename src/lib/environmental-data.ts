@@ -13,6 +13,22 @@ export type EnvironmentalTable =
 
 export type EnvironmentalRow<T extends EnvironmentalTable> = Tables[T]["Row"];
 
+export type OpenAQLatestRow = Views["public_openaq_latest_measurements"]["Row"];
+
+export async function fetchOpenAQLatest(
+  limit = 250,
+  signal?: AbortSignal,
+): Promise<OpenAQLatestRow[]> {
+  const { data, error } = await supabase
+    .from("public_openaq_latest_measurements")
+    .select("*")
+    .order("observed_at", { ascending: false })
+    .limit(limit)
+    .abortSignal(signal ?? new AbortController().signal);
+  if (error) throw error;
+  return (data ?? []) as OpenAQLatestRow[];
+}
+
 export type PublicDirectoryTable = "public_projects" | "public_resources" | "public_events";
 type DirectoryRow = Views[PublicDirectoryTable]["Row"];
 

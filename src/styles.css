@@ -466,3 +466,123 @@
 @media(max-width:520px){.ops-page{padding:35px 0 55px}.ops-shell{width:calc(100% - 30px)}.ops-stats{gap:8px}.ops-stats article{padding:15px}.ops-stats b{font-size:28px}.ops-actions button{flex:1;padding:11px 8px}.ops-login{padding:25px 20px}}
 
 .ops-table-wrap td small.ops-error-detail{color:#a54835;max-width:220px;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
+
+
+/* 2026 ENVIRONMENTAL ATLAS — interaction and responsive refinement */
+:root{
+  --forest-950:#10291f;
+  --forest-900:#163629;
+  --forest-800:#214b37;
+  --moss-600:#708c68;
+  --moss-300:#b9c9ad;
+  --paper-50:#f8f8f3;
+  --paper-100:#f0f1e9;
+  --ink-900:#1c3025;
+  --ink-600:#657368;
+  --rule:#dce2d7;
+}
+html{scroll-behavior:smooth;scroll-padding-top:78px}
+body{background:var(--paper-50);color:var(--ink-900);text-rendering:optimizeLegibility}
+::selection{background:#cbd9bf;color:#173629}
+.site-header-ref{background:rgba(16,41,31,.97);backdrop-filter:blur(16px);box-shadow:0 6px 24px rgba(11,31,21,.08)}
+.site-header-ref .nav nav a{font-size:11px;letter-spacing:.01em}
+.site-header-ref .nav-cta{border-radius:2px;transition:background .2s,transform .2s}
+.site-header-ref .nav-cta:hover{background:#f4f2e4;transform:translateY(-1px)}
+.home-ref-hero{min-height:650px;height:min(760px,calc(100svh - 58px));}
+.home-ref-hero-content{max-width:760px}
+.home-ref-hero-content h1{letter-spacing:-.045em}
+.home-ref-actions a:first-child{border-radius:2px}
+.home-ref-signals{grid-template-columns:repeat(6,minmax(0,1fr));gap:0;background:#fff;border:1px solid var(--rule);box-shadow:0 14px 36px rgba(23,50,34,.045)}
+.home-ref-signal{min-width:0;padding:21px 16px;border-right:1px solid var(--rule);transition:background .2s}
+.home-ref-signal:last-child{border-right:0}
+.home-ref-signal:hover{background:#f2f5ed}
+.home-ref-signal>svg{flex:none}
+.home-ref-signal strong{font-variant-numeric:tabular-nums}
+.home-ref-map-panel{border:1px solid var(--rule);box-shadow:0 18px 42px rgba(21,48,33,.055)}
+.home-ref-map-legend{background:#fff}
+.home-ref-story{border:1px solid var(--rule);transition:transform .24s,box-shadow .24s}
+.home-ref-story:hover{transform:translateY(-4px);box-shadow:0 18px 40px rgba(21,48,33,.1)}
+.insights-command .insights-hero-v2{background:linear-gradient(112deg,#102d22 0%,#1b4934 64%,#315b40 100%)}
+.insights-command .insights-hero-v2:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 78% 18%,rgba(198,216,171,.13),transparent 38%),linear-gradient(120deg,transparent 55%,rgba(255,255,255,.035))}
+.insights-command .insights-hero-grid,.insights-command .insights-hero-bottom{position:relative;z-index:1}
+.insights-command .insights-hero-grid{align-items:center}
+.insights-command .insights-hero-grid>div:first-child{max-width:690px}
+.insights-command .insights-hero-grid h1{font-size:clamp(54px,7vw,91px);letter-spacing:-.055em;line-height:.96}
+.insights-command .insights-snapshot{background:rgba(248,249,241,.08);border:1px solid rgba(242,245,232,.2);backdrop-filter:blur(10px);border-radius:3px}
+.insights-command .insights-snapshot>div{border-color:rgba(242,245,232,.15)}
+.insights-command .insights-content-v2{padding-top:68px}
+.insights-command .insights-section-heading h2,.insights-command .insights-records-head h2{letter-spacing:-.035em}
+.insights-metric-grid-six{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.insights-metric-grid-six .insight-metric{min-height:190px;border:1px solid var(--rule);background:linear-gradient(150deg,#fff,#f4f5ee);box-shadow:0 8px 24px rgba(25,47,32,.035);transition:transform .2s,border-color .2s,box-shadow .2s}
+.insights-metric-grid-six .insight-metric:hover{transform:translateY(-3px);border-color:#b8c8ad;box-shadow:0 16px 32px rgba(25,47,32,.075)}
+.insights-metric-grid-six .insight-metric>b{font-variant-numeric:tabular-nums}
+.insights-atlas-section{display:grid;grid-template-columns:minmax(220px,.68fr) minmax(0,1.32fr);gap:34px;align-items:start;margin-top:74px;padding:34px;background:#e9ede4;border:1px solid #d9e1d5}
+.insights-atlas-section .insights-map-copy{padding:12px 0}
+.insights-atlas-section .insights-map-copy h2{font-size:clamp(38px,4.2vw,55px);line-height:1.02}
+.insights-atlas-section .insights-map-copy>p{max-width:390px;font-size:12px;line-height:1.85}
+.atlas-source-note{display:grid;grid-template-columns:18px 1fr;gap:10px;margin-top:26px;padding-top:18px;border-top:1px solid #d0dbcd;color:#617361;font-size:10px;line-height:1.7}
+.atlas-source-note svg{color:#78916e}
+.atlas-workspace{min-width:0;background:#fff;border:1px solid #d8e0d5;box-shadow:0 12px 30px rgba(25,48,33,.055)}
+.atlas-toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 18px;border-bottom:1px solid #e2e7df}
+.atlas-toolbar>div{display:grid;gap:4px}
+.atlas-toolbar small{font-size:8px;letter-spacing:.15em;color:#899687;font-weight:700}
+.atlas-toolbar b{font:400 21px var(--serif);color:#284633}
+.atlas-toolbar>span{font-size:8px;letter-spacing:.1em;color:#7c8a7d;white-space:nowrap}
+.atlas-layer-switch{display:flex;gap:6px;flex-wrap:wrap;padding:12px 14px;border-bottom:1px solid #e8ece5;background:#fbfcf8}
+.atlas-layer-switch button{border:1px solid #dce3d9;background:#fff;color:#5e6f61;padding:9px 11px;font:600 9px "DM Sans",sans-serif;cursor:pointer;transition:all .18s}
+.atlas-layer-switch button:hover{border-color:#a8b99f;color:#284a35}
+.atlas-layer-switch button.active{background:#1c4933;border-color:#1c4933;color:#fff;box-shadow:0 4px 12px rgba(28,73,51,.16)}
+.atlas-map-frame{height:470px;min-height:390px;position:relative}
+.atlas-map-frame .india-map-v2{height:100%;min-height:390px}
+.atlas-map-foot{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:11px 15px;color:#718072;font-size:9px}
+.atlas-map-foot>span{display:flex;align-items:center;gap:7px}
+.atlas-map-foot i{display:inline-block;width:8px;height:8px;border-radius:50%}
+.atlas-map-foot small{font-size:8px;color:#8a9588}
+.atlas-map-frame .map-corner-label{z-index:500}
+.insights-command .signal-panel{background:#fff;border:1px solid var(--rule);box-shadow:0 8px 26px rgba(25,47,32,.035)}
+.insights-command .signal-track{background:#edf0e9}
+.insights-command .signal-track i{background:linear-gradient(90deg,#9fb28f,#52784e)}
+.insights-command .latest-reading{background:#f4f6f0;border:1px solid #e0e6dc}
+.insights-command .latest-reading.weather-reading{background:#f0f4f5}
+.insights-command .insights-table-shell{border:1px solid var(--rule);background:#fff;box-shadow:0 10px 28px rgba(25,47,32,.04)}
+.insights-command .insights-table tbody tr:hover{background:#f5f7f1}
+.insights-command .insights-trust{border:1px solid #d8e1d5;background:#e9eee5;border-radius:2px}
+.insights-command .insights-trust p{max-width:780px}
+.insights-command .insights-empty{padding:24px;border:1px dashed #cbd6c8;background:#f4f6f0;color:#647566;font-size:11px;line-height:1.8}
+.insights-command .insights-empty b{color:#294936}
+@media(max-width:1050px){
+ .home-ref-signals{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .home-ref-signal:nth-child(3){border-right:0}
+ .home-ref-signal:nth-child(-n+3){border-bottom:1px solid var(--rule)}
+ .insights-atlas-section{grid-template-columns:1fr;gap:18px}
+ .insights-atlas-section .insights-map-copy{padding:0}
+}
+@media(max-width:760px){
+ .insights-metric-grid-six{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .insights-atlas-section{padding:20px;margin-top:48px}
+ .atlas-map-frame{height:390px;min-height:340px}
+ .atlas-map-frame .india-map-v2{min-height:340px}
+ .insights-command .insights-content-v2{padding-top:42px}
+ .insights-command .insights-hero-grid h1{font-size:clamp(49px,11vw,70px)}
+}
+@media(max-width:560px){
+ .home-ref-signals{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .home-ref-signal{padding:15px 12px;border-bottom:1px solid var(--rule)}
+ .home-ref-signal:nth-child(3){border-right:1px solid var(--rule)}
+ .home-ref-signal:nth-child(2n){border-right:0}
+ .home-ref-signal:nth-child(5){border-bottom:1px solid var(--rule)}
+ .home-ref-signal:nth-child(6){border-bottom:1px solid var(--rule)}
+ .insights-metric-grid-six{grid-template-columns:1fr}
+ .insights-metric-grid-six .insight-metric{min-height:145px}
+ .atlas-toolbar{align-items:flex-start;flex-direction:column;gap:7px}
+ .atlas-layer-switch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .atlas-layer-switch button{padding:10px 7px;font-size:8px}
+ .atlas-map-frame{height:350px;min-height:320px}
+ .atlas-map-frame .india-map-v2{min-height:320px}
+ .atlas-map-foot{align-items:flex-start;flex-direction:column}
+ .insights-command .insights-snapshot{padding:18px}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
