@@ -1,0 +1,32 @@
+# Engineering change log — 14 December 2026
+
+## Sprint: Evidence-led environmental intelligence
+
+### Baseline verified before changes
+- Production Supabase project: vwzjbzfqpgzydbgiztmh (ACTIVE_HEALTHY).
+- Environmental-sync, environmental-data and data-monitor functions are ACTIVE.
+- Live source registry reports success for Open-Meteo, OpenAQ, NASA EONET, NASA FIRMS, GBIF and USGS, with zero consecutive failures at audit time.
+- Latest live table counts: 126 modelled air-quality rows; 140 weather rows; 206 natural-event rows; 300 biodiversity rows; 100 OpenAQ locations; 825 sensors; 591 measurements; 0 stored FIRMS detections.
+- Latest successful OpenAQ batch covered 20 of 100 locations (batch 3 of 3); it inserted 1,084 combined source records and reported zero failed locations. Coverage rotates across scheduled runs; do not describe this as all 100 locations refreshed simultaneously.
+- Latest NASA FIRMS run completed successfully but fetched and inserted zero records. This confirms provider connectivity, not the absence of fires.
+- Supabase warning-level issues still include six authenticated-callable SECURITY DEFINER helpers and two extensions in public. These were deliberately not changed without dependency and authorization review.
+
+### Changes in this branch
+- Added a live-derived editorial storyboard to the Insights page. It computes the highest modelled US AQI in the returned sample, warmest returned weather snapshot, most frequent stored event category, distinct biodiversity taxa, OpenAQ represented locations/readings and the current FIRMS stored-detection count.
+- Added explicit caveats to prevent a sample maximum from being presented as a national ranking, model output from being mistaken for CPCB observations, event counts from becoming risk rankings, or zero stored FIRMS rows from being interpreted as zero fire risk.
+- Added a dedicated responsive visual system for the story cards and evidence-method note.
+
+### Maker/checker notes
+- Maker: source-derived metrics and storyboard UI added in src/App.tsx; dedicated styles appended to src/styles.css.
+- Checker: production values were independently queried from Supabase before authoring the dynamic UI.
+- Pending: CI build on this branch, visual screenshot comparison at desktop/mobile breakpoints, keyboard/accessibility checks, browser console/network inspection and route smoke tests. No 9/10 quality score or visual sign-off is claimed until those checks pass.
+
+### Backlog
+1. Consolidate duplicated CSS selectors (the current stylesheet contains multiple repeated definitions, including navigation, hero, map and signal selectors).
+2. Add lockfile and reproducible npm ci builds.
+3. Add automated unit/component tests and browser end-to-end tests.
+4. Add a proper source-freshness and data-quality panel with public-safe aggregation.
+5. Revisit biodiversity feed recency and improve spatial coverage.
+6. Review SECURITY DEFINER helper bodies/search_path and move internal helpers out of the exposed schema safely.
+7. Add verified fire-feed coverage diagnostics and distinguish valid empty responses from filter/window limitations.
+8. Build a proper city/region comparison and time-series narrative only after data completeness and comparable units are established.
