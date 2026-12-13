@@ -65,3 +65,12 @@
 - Added live-derived cross-city comparisons using each location's first and last stored observations, with sample counts and explicit modelled-data caveats.
 - Production data audit found 14 modelled locations with 9 observations each over the current 24-hour window. In that sample, the largest decrease was Mumbai (-50 US AQI points), the largest increase was Srinagar (+30), and Bengaluru was unchanged (0). These are sample-window changes, not causal conclusions or city rankings.
 - The component derives the comparisons from current query data rather than hardcoding the audited values.
+
+
+## Public data-source registry least-privilege hardening
+- Found that the public RLS SELECT policy on `data_sources` allowed anonymous clients to query operational error details and provider metadata even though the Insights UI selected only safe fields.
+- Added and applied migration `20261214203000_restrict_public_data_sources_columns.sql`.
+- Revoked all table-level privileges from `anon` and `authenticated`; granted column-level SELECT only for the nine fields required by the public source-health panel.
+- Verified as the `anon` role that the exact public source-health query succeeds and returns the six enabled source records.
+- Verified that anonymous SELECT on `last_error` fails with permission denied, while `service_role` retains table SELECT for Edge Functions and the admin monitor.
+- Re-ran Supabase security advisors. The data-source column exposure is addressed; remaining warnings are three intentionally RLS-locked operational tables, two extensions in public, and six authenticated-callable SECURITY DEFINER role helpers requiring a separate least-privilege/RLS dependency review.
