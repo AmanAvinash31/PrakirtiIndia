@@ -98,3 +98,10 @@
 - Updated `syncGbif` to fetch a rolling 14-day observation window (limit 300), preserve older observations already stored, and log the date window, total matches, returned count, valid-coordinate count, latest observation date, empty-result flag and truncation flag.
 - Official GBIF docs describe occurrence search paging and its 300-record page cap: https://techdocs.gbif.org/en/openapi/v1/occurrence
 - This source change requires deployment and a production sync before claiming the biodiversity table is refreshed.
+
+
+## GBIF paging follow-up
+- The first v16 production refresh returned 300 of 400 matching records in the rolling 14-day window and correctly marked the result as truncated. The latest observation among that first page was 5 December 2026.
+- Added bounded pagination (up to three 300-record pages) so the current 400-record window is fully retrieved without exceeding GBIF's documented page size.
+- Metadata now records total matches, actual returned rows, valid-coordinate rows, number of pages requested and whether the bounded cap truncated the query.
+- The next controlled run will verify all 400 records, expected newest event date and final biodiversity row count.
