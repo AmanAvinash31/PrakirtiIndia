@@ -54,9 +54,11 @@ async function logStart(source_id: string) {
   if(!r.ok) throw new Error("Unable to create sync log: "+await r.text());
   return (await r.json())[0].id as number;
 }
-async function logFinish(id:number,source_id:string,status:string,fetched:number,inserted:number,error?:string) {
+async function logFinish(id:number,source_id:string,status:string,fetched:number,inserted:number,error?:string,metadata?:Record<string,unknown>) {
   const completed=new Date(); const completedAt=completed.toISOString();
-  await db(`data_sync_logs?id=eq.${id}`,{method:"PATCH",body:JSON.stringify({completed_at:completedAt,status,records_fetched:fetched,records_inserted:inserted,error_message:error??null})});
+  const logUpdate:Record<string,unknown>={completed_at:completedAt,status,records_fetched:fetched,records_inserted:inserted,error_message:error??null};
+  if(metadata) logUpdate.metadata=metadata;
+  await db(`data_sync_logs?id=eq.${id}`,{method:"PATCH",body:JSON.stringify(logUpdate)});
   const sr=await db(`data_sources?select=sync_frequency_minutes,consecutive_failures&id=eq.${source_id}`);
   const source=(await sr.json())[0]??{}; const frequency=Number(source.sync_frequency_minutes)||180; const ok=status==="success";
   const update:Record<string,unknown>={last_synced_at:completedAt,last_status:status,last_error:error??null,next_sync_at:new Date(completed.getTime()+frequency*60000).toISOString(),consecutive_failures:ok?0:(Number(source.consecutive_failures)||0)+1,updated_at:completedAt};
@@ -195,6 +197,32 @@ async function mapLimit<T, R>(items: T[], concurrency: number, worker: (item: T)
   await Promise.all(runners);
   return results;
 }
+function retryDelay(response:Response|undefined,attempt:number):number {
+  const retryAfter=response?.headers.get("retry-after");
+  if(retryAfter) {
+    const seconds=Number(retryAfter);
+    if(Number.isFinite(seconds)) return Math.min(20000,Math.max(250,seconds*1000));
+    const date=Date.parse(retryAfter);
+    if(Number.isFinite(date)) return Math.min(20000,Math.max(250,date-Date.now()));
+  }
+  return Math.min(12000,750*(2**attempt))+Math.floor(Math.random()*300);
+}
+async function fetchOpenAQWithRetry(url:string,headers:Record<string,string>):Promise<Response> {
+  const retryable=new Set([408,425,429,500,502,503,504]);
+  let lastError:unknown;
+  for(let attempt=0;attempt<4;attempt++) {
+    let response:Response|undefined;
+    try {
+      response=await fetch(url,{headers,signal:AbortSignal.timeout(15000)});
+      if(response.ok || !retryable.has(response.status) || attempt===3) return response;
+    } catch(error) {
+      lastError=error;
+      if(attempt===3) throw new Error("Network/timeout after 4 attempts: "+String(error).slice(0,240));
+    }
+    await new Promise(resolve=>setTimeout(resolve,retryDelay(response,attempt)));
+  }
+  throw new Error("OpenAQ request exhausted retries: "+String(lastError??"unknown error"));
+}
 async function syncOpenAQ() {
   const source = "openaq";
   await registerSource(source,"OpenAQ Ground Monitoring Network","https://api.openaq.org/v3/","ground_air_quality");
@@ -241,11 +269,15 @@ async function syncOpenAQ() {
     fetched += sensorRows.length;
     inserted += await upsert("openaq_sensors",sensorRows,"external_id");
 
-    const locationResults = await mapLimit(locations,8,async (l:any) => {
+    const locationResults = await mapLimit(locations,3,async (l:any) => {
+      const endpoint="https://api.openaq.org/v3/locations/"+l.id+"/latest";
       try {
-        const res = await fetch("https://api.openaq.org/v3/locations/"+l.id+"/latest",{headers});
-        if (!res.ok) throw new Error("latest "+res.status);
-        const payload = await res.json();
+        const res=await fetchOpenAQWithRetry(endpoint,headers);
+        if(!res.ok) {
+          const body=(await res.text()).slice(0,350);
+          throw new Error("HTTP "+res.status+(body?": "+body:""));
+        }
+        const payload=await res.json();
         const sensorMap = new Map<number,any>((l.sensors ?? []).map((s:any)=>[s.id,s]));
         const rows = (payload.results ?? []).flatMap((m:any) => {
           const sensorId = Number(m.sensorsId);
@@ -264,19 +296,21 @@ async function syncOpenAQ() {
             raw_data:m
           }];
         });
-        return {rows,failed:false};
+        return {rows,failed:false,location_id:l.id};
       } catch (e) {
-        return {rows:[],failed:true,error:String(e)};
+        return {rows:[],failed:true,location_id:l.id,error:String(e).slice(0,500)};
       }
     });
     const measurementRows = locationResults.flatMap(x=>x.rows);
-    failures = locationResults.filter(x=>x.failed).length;
+    const failedLocations = locationResults.filter(x=>x.failed).map(x=>({location_id:x.location_id,error:x.error}));
+    failures = failedLocations.length;
     fetched += measurementRows.length;
     inserted += await upsert("openaq_measurements",measurementRows,"sensor_external_id,observed_at");
-    const status = failures ? "partial" : "success";
-    const err = failures ? failures+" location latest requests failed" : undefined;
-    await logFinish(run,source,status,fetched,inserted,err);
-    return {source,status,locations:locationRows.length,sensors:sensorRows.length,measurements:measurementRows.length,failed_locations:failures,upserted:inserted};
+    const status = failures===0 ? "success" : failures===locations.length ? "failed" : "partial";
+    const err = failures ? failures+" of "+locations.length+" location latest requests failed after retry policy" : undefined;
+    const metadata={location_count:locations.length,sensor_count:sensorRows.length,measurement_count:measurementRows.length,failed_location_count:failures,failed_locations:failedLocations,retry_policy:{max_attempts:4,concurrency:3,retryable_http_statuses:[408,425,429,500,502,503,504]}};
+    await logFinish(run,source,status,fetched,inserted,err,metadata);
+    return {source,status,locations:locationRows.length,sensors:sensorRows.length,measurements:measurementRows.length,failed_locations:failures,failed_location_details:failedLocations,upserted:inserted,retry_policy:metadata.retry_policy};
   } catch(e) {
     const msg=String(e);
     await logFinish(run,source,"failed",fetched,inserted,msg);
