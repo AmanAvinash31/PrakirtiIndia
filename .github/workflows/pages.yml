@@ -18,7 +18,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
       - name: Configure Vite base path
         run: |
           if [ -f CNAME ]; then echo "VITE_BASE_PATH=/" >> "$GITHUB_ENV"; else echo "VITE_BASE_PATH=/PrakirtiIndia/" >> "$GITHUB_ENV"; fi
