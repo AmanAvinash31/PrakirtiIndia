@@ -2,6 +2,7 @@ import React,{useEffect,useState}from"react";
 import AdminDataMonitor from "./AdminDataMonitor";import{Link,NavLink,Route,Routes}from"react-router-dom";import{ArrowRight,ArrowUpRight,ArrowDown,CalendarDays,BookOpen,FileText,Recycle,Bird,Sprout,Sun,Building2,Search,Info,Leaf,Menu,X,Wind,Droplets,Flame,CloudSun,TreePine,Activity,Clock3,ShieldCheck,Database,HeartHandshake,Globe2}from"lucide-react";import{MapContainer,TileLayer,CircleMarker,Popup}from"react-leaflet";import{supabase}from"./lib/supabase";import{fetchEnvironmentalRows,fetchPublicDirectory,fetchOpenAQLatest,type EnvironmentalTable}from"./lib/environmental-data";import{issues as environmentIssues,faq}from"./data";import{ActionForms}from"./ActionForms";
 type R=Record<string,any>;
 const SITE_BASE_URL="https://amanavinash31.github.io/PrakirtiIndia";
+const INDIA_EVENT_BOUNDS={south:6,north:38,west:68,east:98};
 function updatePageMeta(title:string,description:string,path:string){
   document.title=title;
   const setMeta=(key:string,value:string,property=false)=>{
@@ -31,7 +32,7 @@ useEffect(()=>{updatePageMeta("Prakirti Bharat — India's Environmental Intelli
 const air=useData("air_quality_readings"),weather=useData("weather_readings"),events=useData("natural_events","event_date"),bio=useData("biodiversity_observations"),fires=useData("fire_detections","detected_at"),openaq=useOpenAQ();
 const points=air.data.filter(r=>Number.isFinite(Number(r.latitude))&&Number.isFinite(Number(r.longitude)));
 const latest=air.data[0],latestWeather=weather.data[0];
-const totalBio=bio.data.length,activeEvents=events.data.filter((r:R)=>Number(r.latitude)>=6&&Number(r.latitude)<=38&&Number(r.longitude)>=68&&Number(r.longitude)<=98).length,fireCount=fires.data.length;
+const totalBio=bio.data.length,activeEvents=events.data.filter((r:R)=>Number(r.latitude)>=INDIA_EVENT_BOUNDS.south&&Number(r.latitude)<=INDIA_EVENT_BOUNDS.north&&Number(r.longitude)>=INDIA_EVENT_BOUNDS.west&&Number(r.longitude)<=INDIA_EVENT_BOUNDS.east).length,fireCount=fires.data.length;
 const stamp=(v:any)=>v?new Date(v).toLocaleString("en-IN",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}):"Update time unavailable";
 return <main className="home-reference">
 <section className="home-ref-hero"><div className="home-ref-hero-bg"/><div className="home-ref-hero-shade"/><div className="home-ref-hero-content"><span className="home-ref-kicker">PRAKIRTI BHARAT <i/> ENVIRONMENTAL INTELLIGENCE FOR INDIA</span><h1>Understanding<br/>Our Planet.<br/><em>Protecting Our Future.</em></h1><p>Public environmental data and clear context for a greener, healthier and more resilient Bharat.</p><div className="home-ref-actions"><Link to="/insights/">Explore Environmental Intelligence <ArrowUpRight size={15}/></Link><Link to="/about/">Discover Our Impact <ArrowRight size={15}/></Link></div></div></section>
