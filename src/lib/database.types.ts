@@ -1,4 +1,5 @@
-// Generated from the Prakirti Bharat Supabase public schema. Regenerate after schema changes.\nexport type Json =
+// Generated from the Prakirti Bharat Supabase public schema. Regenerate after schema changes.
+export type Json =
   | string
   | number
   | boolean
