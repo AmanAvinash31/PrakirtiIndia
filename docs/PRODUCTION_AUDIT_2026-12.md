@@ -69,6 +69,8 @@ The admin_users table had two permissive SELECT policies: an ALL policy for owne
 - Owners/admins can read and manage admin records.
 - Non-owner/non-admin roles cannot insert, update or delete admin records.
 
+A second production migration adds valid coordinate-pair CHECK constraints to air-quality, weather, natural-event, biodiversity and fire tables. Before applying it, the existing datasets were checked and all five had zero invalid coordinate pairs. The constraints now reject out-of-range latitude/longitude values and half-populated coordinate pairs; the migration was verified in pg_constraint.
+
 The change was applied to production and verified by querying pg_policies. The Supabase warning disappeared from the latest warning-level issue report.
 
 ### Remaining database/security work
