@@ -208,7 +208,7 @@ function retryDelay(response:Response|undefined,attempt:number):number {
   return Math.min(12000,750*(2**attempt))+Math.floor(Math.random()*300);
 }
 async function fetchOpenAQWithRetry(url:string,headers:Record<string,string>):Promise<Response> {
-  const retryable=new Set([408,425,429,500,502,503,504]);
+  const retryable=new Set([408,425,500,502,503,504]);
   let lastError:unknown;
   for(let attempt=0;attempt<4;attempt++) {
     let response:Response|undefined;
@@ -269,48 +269,75 @@ async function syncOpenAQ() {
     fetched += sensorRows.length;
     inserted += await upsert("openaq_sensors",sensorRows,"external_id");
 
-    const locationResults = await mapLimit(locations,3,async (l:any) => {
+    if(!locations.length) throw new Error("OpenAQ returned zero India locations; refusing to mark source successful.");
+    const batchSize=40;
+    const cycle=Math.floor(Date.now()/(3*60*60*1000));
+    const batchCount=Math.max(1,Math.ceil(locations.length/batchSize));
+    const batchIndex=cycle%batchCount;
+    const batchStart=batchIndex*batchSize;
+    const batchLocations=locations.slice(batchStart,batchStart+batchSize);
+    const measurementRows:Record<string,unknown>[]=[];
+    const failedLocations:{location_id:number,error:string}[]=[];
+    let rateLimited=false;
+    let processedCount=0;
+    for(let index=0;index<batchLocations.length;index++) {
+      const l:any=batchLocations[index];
+      if(index>0) await new Promise(resolve=>setTimeout(resolve,1100));
       const endpoint="https://api.openaq.org/v3/locations/"+l.id+"/latest";
       try {
         const res=await fetchOpenAQWithRetry(endpoint,headers);
+        if(res.status===429) {
+          const body=(await res.text()).slice(0,350);
+          failedLocations.push({location_id:l.id,error:"HTTP 429 rate limit: "+body});
+          rateLimited=true;
+          break;
+        }
         if(!res.ok) {
           const body=(await res.text()).slice(0,350);
           throw new Error("HTTP "+res.status+(body?": "+body:""));
         }
         const payload=await res.json();
-        const sensorMap = new Map<number,any>((l.sensors ?? []).map((s:any)=>[s.id,s]));
-        const rows = (payload.results ?? []).flatMap((m:any) => {
-          const sensorId = Number(m.sensorsId);
-          const sensor = sensorMap.get(sensorId);
-          const observed = m.datetime?.utc;
-          const value = Number(m.value);
-          if (!Number.isInteger(sensorId) || !observed || !Number.isFinite(value) || !Number.isFinite(Date.parse(observed))) return [];
-          const lat = m.coordinates?.latitude ?? l.coordinates?.latitude ?? null;
-          const lon = m.coordinates?.longitude ?? l.coordinates?.longitude ?? null;
+        const sensorMap=new Map<number,any>((l.sensors??[]).map((s:any)=>[s.id,s]));
+        const rows=(payload.results??[]).flatMap((m:any)=>{
+          const sensorId=Number(m.sensorsId);
+          const sensor=sensorMap.get(sensorId);
+          const observed=m.datetime?.utc;
+          const value=Number(m.value);
+          if(!Number.isInteger(sensorId)||!observed||!Number.isFinite(value)||!Number.isFinite(Date.parse(observed))) return [];
+          const lat=m.coordinates?.latitude??l.coordinates?.latitude??null;
+          const lon=m.coordinates?.longitude??l.coordinates?.longitude??null;
           return [{
-            sensor_external_id:sensorId, location_external_id:l.id,
-            parameter_name:sensor?.parameter?.name ?? "unknown",
-            parameter_units:sensor?.parameter?.units ?? null, value,
-            observed_at:new Date(observed).toISOString(), latitude:lat, longitude:lon,
-            source_url:"https://explore.openaq.org/locations/"+l.id,
-            raw_data:m
+            sensor_external_id:sensorId,location_external_id:l.id,
+            parameter_name:sensor?.parameter?.name??"unknown",
+            parameter_units:sensor?.parameter?.units??null,value,
+            observed_at:new Date(observed).toISOString(),latitude:lat,longitude:lon,
+            source_url:"https://explore.openaq.org/locations/"+l.id,raw_data:m
           }];
         });
-        return {rows,failed:false,location_id:l.id};
-      } catch (e) {
-        return {rows:[],failed:true,location_id:l.id,error:String(e).slice(0,500)};
+        measurementRows.push(...rows);
+        processedCount++;
+      } catch(e) {
+        failedLocations.push({location_id:l.id,error:String(e).slice(0,500)});
+        processedCount++;
       }
-    });
-    const measurementRows = locationResults.flatMap(x=>x.rows);
-    const failedLocations = locationResults.filter(x=>x.failed).map(x=>({location_id:x.location_id,error:x.error}));
-    failures = failedLocations.length;
-    fetched += measurementRows.length;
-    inserted += await upsert("openaq_measurements",measurementRows,"sensor_external_id,observed_at");
-    const status = failures===0 ? "success" : failures===locations.length ? "failed" : "partial";
-    const err = failures ? failures+" of "+locations.length+" location latest requests failed after retry policy" : undefined;
-    const metadata={location_count:locations.length,sensor_count:sensorRows.length,measurement_count:measurementRows.length,failed_location_count:failures,failed_locations:failedLocations,retry_policy:{max_attempts:4,concurrency:3,retryable_http_statuses:[408,425,429,500,502,503,504]}};
-    await logFinish(run,source,status,fetched,inserted,err,metadata);
-    return {source,status,locations:locationRows.length,sensors:sensorRows.length,measurements:measurementRows.length,failed_locations:failures,failed_location_details:failedLocations,upserted:inserted,retry_policy:metadata.retry_policy};
+    }
+    const deferredLocations=rateLimited?batchLocations.slice(processedCount+1).map((l:any)=>l.id):[];
+    failures=failedLocations.length;
+    fetched+=measurementRows.length;
+    inserted+=await upsert("openaq_measurements",measurementRows,"sensor_external_id,observed_at");
+    const status=failures===0&&processedCount===batchLocations.length?"success":failures>=batchLocations.length?"failed":"partial";
+    const err=failures?failures+" of "+batchLocations.length+" selected location latest requests failed"+(rateLimited?"; batch halted on 429":""):"";
+    const metadata={
+      total_location_count:locations.length,batch_location_count:batchLocations.length,batch_index:batchIndex,
+      batch_count:batchCount,location_range:{start:batchStart,end:batchStart+batchLocations.length-1},
+      processed_location_count:processedCount,sensor_count:sensorRows.length,measurement_count:measurementRows.length,
+      failed_location_count:failures,failed_locations:failedLocations,
+      rate_limited:rateLimited,deferred_location_ids:deferredLocations,
+      refresh_rotation_hours:batchCount*3,request_pacing_ms:1100,
+      retry_policy:{max_attempts:4,retryable_http_statuses:[408,425,500,502,503,504],"429_behavior":"halt batch; resume on next scheduled run"}
+    };
+    await logFinish(run,source,status,fetched,inserted,err||undefined,metadata);
+    return {source,status,locations:locationRows.length,sensors:sensorRows.length,measurements:measurementRows.length,selected_locations:batchLocations.length,batch_index:batchIndex,batch_count:batchCount,processed_locations:processedCount,failed_locations:failures,failed_location_details:failedLocations,rate_limited:rateLimited,upserted:inserted};
   } catch(e) {
     const msg=String(e);
     await logFinish(run,source,"failed",fetched,inserted,msg);
