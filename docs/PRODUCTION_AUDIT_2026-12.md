@@ -52,7 +52,7 @@ Counts are database row counts at audit time, not measures of national coverage,
 9. **Complete real visual QA.** Capture desktop and mobile screenshots for every route, compare against the approved design direction, and verify keyboard, reduced-motion, contrast, broken images, map tile requests and console/network errors.
 
 ### Confirmed front-end issue fixed in this branch
-The homepage Leaflet map uses CARTO tiles at *.basemaps.cartocdn.com, but the current Content Security Policy only allowed OpenStreetMap tiles. That policy blocks the homepage map tiles. This branch adds the CARTO tile host to img-src. The Insights map already uses an allowed OpenStreetMap tile host. The branch also adds route-specific page titles, descriptions, canonical URLs and social metadata; aligns the default canonical with the currently deployed GitHub Pages URL (until a custom domain is configured); and clarifies that Open-Meteo air-quality values are modelled snapshots rather than official CPCB observations or live station measurements.
+The homepage Leaflet map uses CARTO tiles at *.basemaps.cartocdn.com, but the current Content Security Policy only allowed OpenStreetMap tiles. That policy blocks the homepage map tiles. This branch adds the CARTO tile host and Supabase-hosted project images to img-src. The Insights map already uses an allowed OpenStreetMap tile host. The branch also adds route-specific page titles, descriptions, canonical URLs and social metadata; aligns the default canonical with the currently deployed GitHub Pages URL (until a custom domain is configured); and clarifies that Open-Meteo air-quality values are modelled snapshots rather than official CPCB observations or live station measurements.
 
 ## 2. Supabase and data architecture audit
 
