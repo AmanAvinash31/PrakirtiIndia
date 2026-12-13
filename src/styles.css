@@ -654,3 +654,10 @@ body{background:var(--paper-50);color:var(--ink-900);text-rendering:optimizeLegi
 .source-health-foot b{color:#304c38}
 @media(max-width:900px){.source-health-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.source-health-heading{grid-template-columns:1fr;gap:12px}}
 @media(max-width:560px){.source-health-section{padding:21px 16px;margin:46px 0}.source-health-grid{grid-template-columns:1fr}.source-health-card h3{min-height:0}.source-health-heading h2{font-size:39px}}
+
+
+/* Keyboard and assistive-technology affordances */
+.skip-link{position:fixed;top:-60px;left:14px;z-index:10001;padding:11px 16px;background:#f5f3e8;color:#163b2b;border:2px solid #a7b99a;font:700 12px "DM Sans",sans-serif;box-shadow:0 8px 24px rgba(10,30,20,.2);transition:top .15s ease}
+.skip-link:focus{top:12px}
+:where(a,button,input,select,textarea,[tabindex]):focus-visible{outline:3px solid #b68a45;outline-offset:3px}
+:where(button,a,input,select,textarea):disabled{cursor:not-allowed}
