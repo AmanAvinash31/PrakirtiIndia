@@ -420,3 +420,20 @@
 .about-faq-v2 .faq-list h2{display:none}
 @media(max-width:850px){.about-manifesto-v2{grid-template-columns:1fr}.about-manifesto-image-v2{min-height:300px}.about-method-v2,.about-guardrails-v2{grid-template-columns:1fr;gap:25px}.about-transparency-v2{grid-template-columns:1fr;gap:22px}.about-faq-v2{grid-template-columns:1fr;gap:20px}}
 @media(max-width:620px){.about-manifesto-image-v2{min-height:235px}.about-manifesto-copy-v2{padding:25px 21px 29px}.about-manifesto-copy-v2 h2{font-size:39px;margin:15px 0}.about-manifesto-copy-v2>p{font-size:10px}.about-section-label-v2{margin:33px 0 15px;font-size:7px}.about-pillars-v2{grid-template-columns:1fr;gap:8px}.about-pillars-v2 article{min-height:0;padding:19px}.about-pillars-v2 article>svg{margin:6px 0 16px}.about-pillars-v2 h3{font-size:24px}.about-method-v2{margin-top:37px;padding:28px 0}.about-method-v2 h2,.about-guardrails-v2 h2,.about-transparency-v2 h2,.about-faq-v2 h2{font-size:36px}.about-guardrails-v2{padding:23px 19px;margin-top:25px}.about-transparency-v2{padding:31px 0}.about-faq-v2{padding-top:31px}}
+
+/* Reference navigation responsive corrections */
+@media(max-width:650px){
+.site-header-ref{height:58px}
+.site-header-ref .nav{width:calc(100% - 32px);height:58px}
+.site-header-ref .nav nav{display:none;position:absolute;top:58px;left:0;right:0;background:#102d22;padding:20px 22px 24px;flex-direction:column;align-items:stretch;gap:0;border-top:1px solid #ffffff20;border-bottom:1px solid #ffffff25}
+.site-header-ref .nav nav.open{display:flex}
+.site-header-ref .nav nav a{padding:12px 0;border-bottom:1px solid #ffffff18;font-size:12px}
+.site-header-ref .nav-cta{display:none}
+.site-header-ref .mobile{display:block;color:#f4f1e7;padding:7px}
+}
+@media(min-width:651px) and (max-width:850px){
+.site-header-ref .nav nav{gap:12px;margin-right:0}
+.site-header-ref .nav nav a{font-size:9px}
+.site-header-ref .brand{font-size:14px}
+.site-header-ref .nav-cta{padding:8px 10px;font-size:8px}
+}
