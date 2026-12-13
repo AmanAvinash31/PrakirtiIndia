@@ -33,7 +33,7 @@ OpenAQ's published free rate limit is 60 requests/minute and 2,000/hour. The cur
 USGS GeoJSON summary feed:
 - Endpoint: https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_week.geojson
 - No API key for the public GeoJSON feed.
-- The ingestion filters to an India-region bounding box (68–98°E, 6–38°N), which is a geographic approximation and can include nearby border areas.
+- The ingestion filters to an India-region bounding box (68–98°E, 6–38°N), which is a geographic approximation and can include nearby border areas. The first production verification run completed successfully and inserted 6 events into `natural_events` (sync log id 31, 13 December 2026 UTC).
 - Records are stored in `natural_events` with source id `usgs_earthquakes`, stable USGS event id, event time, magnitude/place/depth context, coordinates and source URL.
 - This feed should be shown as earthquake events, not as an all-hazards warning service.
 
