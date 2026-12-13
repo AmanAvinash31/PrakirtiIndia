@@ -192,3 +192,14 @@ A free API is not necessarily unlimited, commercially reusable or covered by one
 ## Important limitation
 
 This branch fixes a confirmed map security-policy issue and records the production audit. It does not claim that the full visual redesign, unconfigured API activations, submission workflows or legal approvals are complete. Those require separate implementation and real end-to-end validation.
+
+
+## Follow-on implementation (14 December 2026)
+
+- The Insights page now has a multi-layer India environmental atlas for modelled air quality, OpenAQ ground-monitor measurements, weather, natural events, biodiversity and satellite fire detections. Each layer has its own units, timestamp, source link and empty-state explanation.
+- The homepage pulse includes OpenAQ ground-monitor coverage separately from modelled air-quality estimates.
+- The `environmental-sync` Edge Function was deployed to production as version 4. It now includes a keyless USGS Earthquake GeoJSON feed filtered to an India-region bounding box and stores those events in `natural_events`.
+- The OpenAQ coordinate constraints were tightened in production after verifying there were zero existing invalid coordinate pairs. Both location and measurement tables now reject half-populated and out-of-range coordinates.
+- Detailed provider credentials, rate limits, attribution, API candidates and verification steps are documented in [API activation and ingestion](./API_ACTIVATION_AND_INGESTION.md).
+- The OpenAQ and NASA FIRMS source integrations still require user-owned provider keys in Supabase secrets. Their code is present, but the source tables remain empty until those keys are configured and a successful scheduled sync is verified.
+- This change has passed the first React build and npm audit run. The follow-up migration filename is running through CI separately. Browser visual comparison, keyboard QA, mobile-device QA and authenticated admin testing are still outstanding.
