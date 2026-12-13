@@ -58,3 +58,10 @@
 - Deployed `environmental-sync` Edge Function version 15 (ACTIVE; custom cron-secret authentication retained).
 - Triggered a controlled production verification. NASA FIRMS returned HTTP-successful valid CSV headers and zero detections for the configured VIIRS_SNPP_NRT India-region one-day query. Sync log 36 records `empty_result=true`, 0 fetched, 0 inserted, status success and zero consecutive failures.
 - Restored/retained the configured 180-minute refresh cadence. No inference of zero fire risk is made.
+
+
+## Interactive modelled AQI history
+- Added a city selector and time-series chart to Insights using the existing 200-row bounded Open-Meteo query; the chart plots the selected location's actual timestamped US AQI observations.
+- Added live-derived cross-city comparisons using each location's first and last stored observations, with sample counts and explicit modelled-data caveats.
+- Production data audit found 14 modelled locations with 9 observations each over the current 24-hour window. In that sample, the largest decrease was Mumbai (-50 US AQI points), the largest increase was Srinagar (+30), and Bengaluru was unchanged (0). These are sample-window changes, not causal conclusions or city rankings.
+- The component derives the comparisons from current query data rather than hardcoding the audited values.
