@@ -3,7 +3,12 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "scripts": { "dev": "vite", "build": "tsc -b && vite build", "preview": "vite preview" },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "preview": "vite preview",
+    "postbuild": "node --input-type=module -e \"import {copyFileSync} from 'node:fs'; copyFileSync('dist/index.html','dist/404.html')\""
+  },
   "dependencies": {
     "@supabase/supabase-js": "^2.57.0",
     "framer-motion": "^12.23.0",
