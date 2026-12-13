@@ -14,6 +14,7 @@
 ### Changes in this branch
 - Added a live-derived editorial storyboard to the Insights page. It computes the highest modelled US AQI in the returned sample, warmest returned weather snapshot, most frequent stored event category, distinct biodiversity taxa, OpenAQ represented locations/readings and the current FIRMS stored-detection count.
 - Added explicit caveats to prevent a sample maximum from being presented as a national ranking, model output from being mistaken for CPCB observations, event counts from becoming risk rankings, or zero stored FIRMS rows from being interpreted as zero fire risk.
+- Filtered natural-event counts, map markers and category summaries to the India-region bounding box after the geographic audit identified 200 global EONET records outside the India region.
 - Added a dedicated responsive visual system for the story cards and evidence-method note.
 
 ### Maker/checker notes
