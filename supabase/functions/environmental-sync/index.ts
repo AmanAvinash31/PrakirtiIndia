@@ -130,13 +130,18 @@ async function syncGbif() {
   const gate=await shouldRun(source); if(gate) return {source,status:"skipped",reason:gate};
   const run=await logStart(source); let fetched=0,inserted=0;
   try {
-    const res=await fetch("https://api.gbif.org/v1/occurrence/search?country=IN&hasCoordinate=true&limit=300&offset=0");
+    const today=new Date().toISOString().slice(0,10);
+    const since=new Date(Date.now()-13*24*60*60*1000).toISOString().slice(0,10);
+    const params=new URLSearchParams({country:"IN",hasCoordinate:"true",eventDate:since+","+today,limit:"300",offset:"0"});
+    const res=await fetch("https://api.gbif.org/v1/occurrence/search?"+params.toString(),{headers:{"Accept":"application/json","User-Agent":"PrakirtiBharat/1.0"}});
     if(!res.ok) throw new Error("GBIF API failed: "+res.status);
     const payload=await res.json();
-    const rows=(payload.results??[]).filter((o:any)=>Number.isFinite(o.decimalLatitude)&&Number.isFinite(o.decimalLongitude)).map((o:any)=>({source_id:source,external_id:String(o.key),scientific_name:o.scientificName??null,common_name:o.vernacularName??null,kingdom:o.kingdom??null,taxon_rank:o.taxonRank??null,observed_at:o.eventDate?new Date(o.eventDate).toISOString():null,latitude:o.decimalLatitude,longitude:o.decimalLongitude,locality:o.locality??null,basis_of_record:o.basisOfRecord??null,source_url:o.key?`https://www.gbif.org/occurrence/${o.key}`:null,raw_data:o}));
+    const rows=(payload.results??[]).filter((o:any)=>Number.isFinite(o.decimalLatitude)&&Number.isFinite(o.decimalLongitude)).map((o:any)=>({source_id:source,external_id:String(o.key),scientific_name:o.scientificName??null,common_name:o.vernacularName??null,kingdom:o.kingdom??null,taxon_rank:o.taxonRank??null,observed_at:o.eventDate?new Date(o.eventDate).toISOString():null,latitude:o.decimalLatitude,longitude:o.decimalLongitude,locality:o.locality??null,basis_of_record:o.basisOfRecord??null,source_url:o.key?"https://www.gbif.org/occurrence/"+o.key:null,raw_data:o}));
     fetched=rows.length; inserted=await upsert("biodiversity_observations",rows,"source_id,external_id");
-    await logFinish(run,source,"success",fetched,inserted);
-    return {source,status:"success",fetched,inserted};
+    const latestObservationAt=rows.map((r:any)=>r.observed_at).filter(Boolean).sort().slice(-1)[0]??null;
+    const metadata={query_window_days:14,event_date_from:since,event_date_to:today,api_total_count:Number(payload.count??0),returned_count:(payload.results??[]).length,coordinate_valid_count:rows.length,latest_observation_at:latestObservationAt,empty_result:rows.length===0,truncated:Number(payload.count??0)>300};
+    await logFinish(run,source,"success",fetched,inserted,undefined,metadata);
+    return {source,status:"success",fetched,inserted,metadata};
   } catch(e) { const msg=String(e); await logFinish(run,source,"failed",fetched,inserted,msg); throw e; }
 }
 
