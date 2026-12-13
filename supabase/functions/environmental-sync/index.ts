@@ -354,11 +354,17 @@ async function syncFirms() {
   try {
     const url=`https://firms.modaps.eosdis.nasa.gov/api/area/csv/${key}/VIIRS_SNPP_NRT/68,6,98,36/1`;
     const res=await fetch(url); if(!res.ok) throw new Error("NASA FIRMS failed: "+res.status);
-    const csv=(await res.text()).trim().split(/\r?\n/); const headers=csv.shift()?.split(",")??[];
-    const rows=csv.map(line=>{const v=line.split(",");const o=Object.fromEntries(headers.map((h,i)=>[h,v[i]]));const lat=Number(o.latitude),lon=Number(o.longitude);const dt=String(o.acq_date??"")+"T"+String(o.acq_time??"0000").padStart(4,"0").slice(0,2)+":"+String(o.acq_time??"0000").padStart(4,"0").slice(2,4)+":00Z";return {source_id:source,external_id:[o.latitude,o.longitude,o.acq_date,o.acq_time,o.satellite].join("_"),latitude:lat,longitude:lon,detected_at:dt,confidence:o.confidence??null,brightness:o.bright_ti4?Number(o.bright_ti4):null,satellite:o.satellite??null,instrument:o.instrument??null,frp:o.frp?Number(o.frp):null,country_code:"IN",raw_data:o};}).filter((r:any)=>Number.isFinite(r.latitude)&&Number.isFinite(r.longitude)&&!Number.isNaN(Date.parse(r.detected_at)));
+    const csvText=(await res.text()).replace(/^\uFEFF/,"").trim();
+    const csv=csvText?csvText.split(/\r?\n/):[];
+    const headers=(csv.shift()??"").split(",").map((h:string)=>h.trim());
+    const requiredHeaders=["latitude","longitude","acq_date","acq_time","satellite"];
+    const missingHeaders=requiredHeaders.filter(h=>!headers.includes(h));
+    if(missingHeaders.length) throw new Error("NASA FIRMS returned an unexpected response; missing CSV columns: "+missingHeaders.join(", ")+". Response begins: "+csvText.slice(0,220));
+    const rows=csv.filter(line=>line.trim().length>0).map(line=>{const v=line.split(",");const o=Object.fromEntries(headers.map((h,i)=>[h,v[i]]));const lat=Number(o.latitude),lon=Number(o.longitude);const dt=String(o.acq_date??"")+"T"+String(o.acq_time??"0000").padStart(4,"0").slice(0,2)+":"+String(o.acq_time??"0000").padStart(4,"0").slice(2,4)+":00Z";return {source_id:source,external_id:[o.latitude,o.longitude,o.acq_date,o.acq_time,o.satellite].join("_"),latitude:lat,longitude:lon,detected_at:dt,confidence:o.confidence??null,brightness:o.bright_ti4?Number(o.bright_ti4):null,satellite:o.satellite??null,instrument:o.instrument??null,frp:o.frp?Number(o.frp):null,country_code:"IN",raw_data:o};}).filter((r:any)=>Number.isFinite(r.latitude)&&Number.isFinite(r.longitude)&&!Number.isNaN(Date.parse(r.detected_at)));
     fetched=rows.length; inserted=await upsert("fire_detections",rows,"source_id,external_id");
-    await logFinish(run,source,"success",fetched,inserted);
-    return {source,status:"success",fetched,inserted};
+    const metadata={sensor:"VIIRS_SNPP_NRT",area:{west:68,south:6,east:98,north:36},day_range:1,empty_result:rows.length===0,validated_csv_headers:headers};
+    await logFinish(run,source,"success",fetched,inserted,undefined,metadata);
+    return {source,status:"success",fetched,inserted,empty_result:rows.length===0,metadata};
   } catch(e) { const msg=String(e); await logFinish(run,source,"failed",fetched,inserted,msg); throw e; }
 }
 Deno.serve(async (req:Request)=>{
