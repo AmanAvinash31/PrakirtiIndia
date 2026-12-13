@@ -1,0 +1,1 @@
+import{createClient}from"@supabase/supabase-js";export const supabase=createClient(import.meta.env.VITE_SUPABASE_URL||"https://vwzjbzfqpgzydbgiztmh.supabase.co",import.meta.env.VITE_SUPABASE_ANON_KEY||"sb_publishable_0qqdFqFXaEvN3zI1UejAFg_Rmo7k4HL",{auth:{persistSession:false}});
