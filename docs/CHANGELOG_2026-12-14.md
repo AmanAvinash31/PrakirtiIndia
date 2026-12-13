@@ -90,3 +90,11 @@
 - The failed build was on commit `65bf466173c79899776866af1d40beda6e50a6c8`; the restoration is now in main at `0a90eaaf86ebb120f006f91baf3473e7d55c49fc`.
 - The failed run did not upload a Pages artifact or deploy the broken stylesheet.
 - Root-selector consolidation is not complete and remains an open engineering task. A fresh successful build of the restored main commit is still required before release sign-off.
+
+
+## GBIF biodiversity freshness improvement
+- Audit found the GBIF occurrence search endpoint returns results ordered by relevance, not by most recent observation date. The existing unfiltered first page of 300 therefore remained stuck at 14 January 2026.
+- Tested the documented `eventDate` range filter against GBIF. The 1–14 December 2026 query returned 115 India coordinate-bearing occurrence records, with newest event date 6 December 2026. A 30-day query returned 13,475 matches but its first 300 were older November records, confirming why the unfiltered/relevance page is unsuitable for a freshness feed.
+- Updated `syncGbif` to fetch a rolling 14-day observation window (limit 300), preserve older observations already stored, and log the date window, total matches, returned count, valid-coordinate count, latest observation date, empty-result flag and truncation flag.
+- Official GBIF docs describe occurrence search paging and its 300-record page cap: https://techdocs.gbif.org/en/openapi/v1/occurrence
+- This source change requires deployment and a production sync before claiming the biodiversity table is refreshed.
