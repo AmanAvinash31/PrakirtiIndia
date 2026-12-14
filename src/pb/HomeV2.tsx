@@ -1,15 +1,18 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { MapContainer, TileLayer, CircleMarker, Popup } from "react-leaflet";\nimport HeatLayer from "../HeatLayer";
+import { MapContainer, TileLayer, CircleMarker, Popup } from "react-leaflet";
+import HeatLayer from "../HeatLayer";
 import { Wind, CloudSun, Activity, Leaf, Flame, ShieldCheck, ArrowRight, ArrowUpRight, Droplets, TreePine, HeartHandshake, Sprout, Camera, Mail } from "lucide-react";
 type R = Record<string, any>;
 const B = { south: 6, north: 38, west: 68, east: 98 };
 const stamp = (v: any) => (v ? new Date(v).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) + " UTC+5:30" : "time unavailable");
 export default function HomeV2({ useData, useOpenAQ, setMeta }: { useData: any; useOpenAQ: any; setMeta: () => void }) {
   useEffect(() => { setMeta(); }, []);
-  const [homeMapMode, setHomeMapMode] = useState<"heat" | "points">("heat");\n  const air = useData("air_quality_readings"), weather = useData("weather_readings"), events = useData("natural_events", "event_date"), bio = useData("biodiversity_observations"), fires = useData("fire_detections", "detected_at"), oaq = useOpenAQ();
+  const [homeMapMode, setHomeMapMode] = useState<"heat" | "points">("heat");
+  const air = useData("air_quality_readings"), weather = useData("weather_readings"), events = useData("natural_events", "event_date"), bio = useData("biodiversity_observations"), fires = useData("fire_detections", "detected_at"), oaq = useOpenAQ();
   const pts: R[] = air.data.filter((r: R) => Number.isFinite(Number(r.latitude)) && Number.isFinite(Number(r.longitude)));
-  const a: R | undefined = air.data[0], w: R | undefined = weather.data[0];\n  const heatPoints = pts.slice(0, 1500).map((r: R) => [Number(r.latitude), Number(r.longitude), Math.max(.12, Math.min(1, Number(r.us_aqi || 0) / 250))] as [number, number, number]);
+  const a: R | undefined = air.data[0], w: R | undefined = weather.data[0];
+  const heatPoints = pts.slice(0, 1500).map((r: R) => [Number(r.latitude), Number(r.longitude), Math.max(.12, Math.min(1, Number(r.us_aqi || 0) / 250))] as [number, number, number]);
   const inIndia = events.data.filter((r: R) => +r.latitude >= B.south && +r.latitude <= B.north && +r.longitude >= B.west && +r.longitude <= B.east).length;
   const rows: [any, string, string, string][] = [
     [Wind, "Air quality · modelled", a?.us_aqi != null ? "US AQI " + Number(a.us_aqi).toFixed(0) : "—", a ? stamp(a.observed_at) : "No reading stored"],
