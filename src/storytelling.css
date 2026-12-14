@@ -1,5 +1,6 @@
 
 /* Editorial fieldnotes — asymmetric, Pinterest-inspired research board */
+.insight-fieldnotes{margin:78px 0!important;padding:54px 0 0!important;border-top:1px solid #dce1d8!important;}
 .fieldnotes-head{display:grid;grid-template-columns:1.05fr .75fr;gap:8%;align-items:end;margin:0 0 34px}
 .fieldnotes-head h2{font:400 clamp(48px,6vw,78px)/.9 var(--pb-serif);letter-spacing:-.045em;color:var(--pb-forest);margin:14px 0 0}
 .fieldnotes-head h2 em,.fieldnote-card h3 em{color:#81946f;font-style:italic}
