@@ -1,5 +1,5 @@
 import React,{useEffect,useState}from"react";
-import {CartesianGrid,Line,LineChart,ResponsiveContainer,Tooltip,XAxis,YAxis} from "recharts";
+import {Bar,BarChart,CartesianGrid,Line,LineChart,ResponsiveContainer,Tooltip,XAxis,YAxis} from "recharts";
 import AdminDataMonitor from "./AdminDataMonitor";import{Link,NavLink,Route,Routes}from"react-router-dom";import{ArrowRight,ArrowUpRight,ArrowDown,CalendarDays,BookOpen,FileText,Recycle,Bird,Sprout,Sun,Building2,Search,Info,Leaf,Menu,X,Wind,Droplets,Flame,CloudSun,TreePine,Activity,Clock3,ShieldCheck,Database,HeartHandshake,Globe2}from"lucide-react";import{MapContainer,TileLayer,CircleMarker,Popup}from"react-leaflet";import{supabase}from"./lib/supabase";import{fetchEnvironmentalRows,fetchPublicDirectory,fetchOpenAQLatest,type EnvironmentalTable}from"./lib/environmental-data";import{issues as environmentIssues,faq}from"./data";import{ActionForms}from"./ActionForms";
 type R=Record<string,any>;
 const SITE_BASE_URL="https://amanavinash31.github.io/PrakirtiIndia";
@@ -105,6 +105,9 @@ const smallestAirChange=[...cityTrendSummary].sort((a,b)=>Math.abs(a.delta)-Math
 const warmestSnapshot=[...weather.data].filter(r=>r.temperature_c!=null).sort((a,b)=>Number(b.temperature_c)-Number(a.temperature_c))[0];
 const eventMix=Object.entries(indiaEvents.reduce((acc:Record<string,number>,r:R)=>{const k=String(r.category||"Unclassified");acc[k]=(acc[k]||0)+1;return acc;},{})).sort((a,b)=>b[1]-a[1]);
 const uniqueTaxa=new Set(bio.data.map(r=>r.scientific_name).filter(Boolean)).size;
+const taxaMix=Object.entries(bio.data.reduce((acc:Record<string,number>,r:R)=>{const k=String(r.scientific_name||r.common_name||"Unidentified");acc[k]=(acc[k]||0)+1;return acc;},{})).sort((a,b)=>b[1]-a[1]).slice(0,6).map(([name,count])=>({name:name.length>25?name.slice(0,23)+"…":name,count}));
+const airDeltaLeaders=[...cityTrendSummary].sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta)).slice(0,6).map(r=>({city:r.city,delta:Number(r.delta.toFixed(1)),samples:r.samples}));
+const aqiBands=[{range:"0–50",count:validAqi.filter(v=>v<=50).length},{range:"51–100",count:validAqi.filter(v=>v>50&&v<=100).length},{range:"101–150",count:validAqi.filter(v=>v>100&&v<=150).length},{range:"151–200",count:validAqi.filter(v=>v>150&&v<=200).length},{range:"201+",count:validAqi.filter(v=>v>200).length}];
 const groundLocations=new Set(openaq.data.map(r=>r.location_external_id).filter(Boolean)).size;
 const latestBio=bio.data.map(r=>r.observed_at).filter(Boolean).sort().slice(-1)[0];
 const latestBioAgeDays=latestBio?Math.max(0,Math.floor((Date.now()-Date.parse(latestBio))/86400000)):null;
@@ -154,6 +157,53 @@ return <main id="main-content" className="insights-v2 insights-command">
 <article className="story-card story-card-caution"><div className="story-card-top"><span>06 / FIRE DETECTIONS</span><Flame/></div><small>NASA FIRMS FEED CHECK</small><strong>{fires.loading?"…":fires.data.length}</strong><h3>Stored detections</h3><p>{fires.data.length===0?"No detections are stored in the current query. This does not establish that no fires exist; it may reflect the feed's time window, geographic coverage or filters.":"The current query returns "+fires.data.length.toLocaleString("en-IN")+" stored detections. Satellite detections are not ground verification and can be affected by overpass timing, cloud and confidence thresholds."}</p><div className="story-card-foot"><span>Interpretation</span><b>Not a zero-risk signal</b></div></article>
 </div>
 <div className="storyboard-method"><ShieldCheck/><p><b>How to read this brief.</b> These are descriptive summaries of the currently returned records, not causal conclusions, health advice, official warnings or complete national coverage. We keep modelled, observed, satellite and curated evidence separate.</p></div>
+</section>
+
+
+<section className="insight-fieldnotes" aria-labelledby="fieldnotes-title">
+  <div className="fieldnotes-head">
+    <div><div className="insights-index">06 <span>/ PATTERNS & CONTEXT</span></div><Eyebrow>THE FIELDNOTES BOARD</Eyebrow><h2 id="fieldnotes-title">Look closer.<br/><em>Find the pattern.</em></h2></div>
+    <p>Three ways to read beyond the headline number: how modelled air values are distributed, which event types appear most often, and what biodiversity records represent. Every chart is calculated from the records shown on this page.</p>
+  </div>
+  <div className="fieldnotes-grid">
+    <article className="fieldnote-card fieldnote-air">
+      <div className="fieldnote-label"><span>01 / AIR · SAMPLE DISTRIBUTION</span><Wind/></div>
+      <h3>Not one number.<br/><em>A spread of readings.</em></h3>
+      <p>Returned modelled US AQI values grouped into numeric bands. This describes this query sample—not population exposure or a CPCB station network.</p>
+      <div className="fieldnote-chart" role="img" aria-label="Distribution of modelled US AQI records by numeric band">
+        {air.loading?<div className="source-health-empty">Loading air-quality sample…</div>:validAqi.length?<ResponsiveContainer width="100%" height={210}><BarChart data={aqiBands} margin={{top:8,right:8,left:-20,bottom:0}}><CartesianGrid stroke="#e7e9df" vertical={false}/><XAxis dataKey="range" tick={{fontSize:10,fill:"#667366"}} axisLine={false} tickLine={false}/><YAxis allowDecimals={false} tick={{fontSize:10,fill:"#667366"}} axisLine={false} tickLine={false}/><Tooltip cursor={{fill:"#edf0e6"}}/><Bar dataKey="count" name="Returned records" fill="#52765b" radius={[3,3,0,0]}/></BarChart></ResponsiveContainer>:<div className="source-health-empty">No numeric US AQI values in this query.</div>}
+      </div>
+      <div className="fieldnote-foot"><b>{validAqi.length.toLocaleString("en-IN")}</b><span>numeric values · modelled source</span></div>
+    </article>
+    <article className="fieldnote-card fieldnote-events">
+      <div className="fieldnote-label"><span>02 / NATURAL EVENTS · CATEGORY MIX</span><Activity/></div>
+      <h3>What kinds of events<br/><em>are in the register?</em></h3>
+      <p>Most represented event categories in the current India-region result set. Counts show reporting mix, not severity, frequency in nature or risk.</p>
+      <div className="fieldnote-chart" role="img" aria-label="Most common natural event categories in current India-region records">
+        {events.loading?<div className="source-health-empty">Loading event categories…</div>:eventMix.length?<ResponsiveContainer width="100%" height={210}><BarChart data={eventMix.slice(0,5).map(([name,count])=>({name:name.length>22?name.slice(0,20)+"…":name,count}))} layout="vertical" margin={{top:4,right:12,left:5,bottom:0}}><CartesianGrid stroke="#e7e9df" horizontal={false}/><XAxis type="number" allowDecimals={false} tick={{fontSize:9,fill:"#667366"}} axisLine={false} tickLine={false}/><YAxis type="category" dataKey="name" width={112} tick={{fontSize:9,fill:"#526052"}} axisLine={false} tickLine={false}/><Tooltip cursor={{fill:"#edf0e6"}}/><Bar dataKey="count" name="Records" fill="#b77a50" radius={[0,3,3,0]}/></BarChart></ResponsiveContainer>:<div className="source-health-empty">No event categories in the current India-region result.</div>}
+      </div>
+      <div className="fieldnote-foot"><b>{indiaEvents.length.toLocaleString("en-IN")}</b><span>India-region records in this query</span></div>
+    </article>
+    <article className="fieldnote-card fieldnote-bio">
+      <div className="fieldnote-label"><span>03 / BIODIVERSITY · OBSERVATION RECORDS</span><Leaf/></div>
+      <h3>Names in the<br/><em>living record.</em></h3>
+      <p>Most frequently represented scientific names in the returned GBIF occurrence sample. Repeated records are observations—not a count of living populations.</p>
+      <div className="taxa-list">
+        {bio.loading?<div className="source-health-empty">Loading occurrence records…</div>:taxaMix.length?taxaMix.map((r,i)=><div className="taxa-row" key={r.name}><span className="taxa-rank">0{i+1}</span><span className="taxa-name">{r.name}</span><span className="taxa-count">{r.count}</span><i style={{width:Math.max(6,100*r.count/Math.max(1,taxaMix[0].count))+"%"}}/></div>):<div className="source-health-empty">No identified taxa in the current result.</div>}
+      </div>
+      <div className="fieldnote-foot"><b>{uniqueTaxa.toLocaleString("en-IN")}</b><span>distinct scientific names represented</span></div>
+    </article>
+    <article className="fieldnote-card fieldnote-trends">
+      <div className="fieldnote-label"><span>04 / AIR · CHANGE ACROSS STORED WINDOW</span><Activity/></div>
+      <h3>Where the modelled<br/><em>signal moved most.</em></h3>
+      <p>Largest absolute first-to-last US AQI differences for locations with at least two timestamped records. This is not a forecast or a causal explanation.</p>
+      <div className="city-delta-list">
+        {air.loading?<div className="source-health-empty">Loading location comparisons…</div>:airDeltaLeaders.length?airDeltaLeaders.map((r,i)=><div className="city-delta-row" key={r.city}><span>{r.city}</span><b className={r.delta>0?"delta-up":r.delta<0?"delta-down":""}>{r.delta>0?"+":""}{r.delta.toFixed(1)}</b><small>{r.samples} records</small></div>):<div className="source-health-empty">At least two timestamped values per location are needed.</div>}
+      </div>
+      <div className="fieldnote-foot"><b>{cityTrendSummary.length}</b><span>locations with comparable readings</span></div>
+    </article>
+  </div>
+  <div className="fieldnotes-disclaimer"><ShieldCheck/><p><b>Editorial rule:</b> a chart is only as representative as its input. These panels describe the current database query window; they do not imply national completeness, environmental causation or official alert status.</p></div>
 </section>
 
 <section className="source-health-section" aria-labelledby="source-health-title">
