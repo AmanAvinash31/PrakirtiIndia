@@ -321,3 +321,16 @@ footer .foot-bottom{width:min(1320px,calc(100% - 10vw))!important;margin:auto!im
  html{scroll-behavior:auto}
  *,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* Hero art direction — real environmental landscape, not a flat colour field. */
+.home-ref-hero-bg{
+ background-image:url("https://images.unsplash.com/photo-1441974231531-c6227db76b6e?auto=format&fit=crop&w=2400&q=90");
+ background-position:center 48%;
+}
+.home-ref-hero-shade{
+ background:linear-gradient(90deg,rgba(7,22,15,.96) 0%,rgba(8,27,18,.86) 34%,rgba(8,27,18,.48) 64%,rgba(8,27,18,.08) 100%),linear-gradient(0deg,rgba(7,20,14,.58),transparent 48%);
+}
+.home-ref-map-legend>a{min-width:0}
+.home-ref-map-legend>a svg:first-child{flex:0 0 auto}
+.home-ref-map-legend>a svg:last-child{flex:0 0 auto}
+.home-ref-map-legend>a{font-size:10px}
