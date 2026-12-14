@@ -1,15 +1,18 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { MapContainer, TileLayer, CircleMarker, Popup } from "react-leaflet";
+import HeatLayer from "../HeatLayer";
 import { Wind, CloudSun, Activity, Leaf, Flame, ShieldCheck, ArrowRight, ArrowUpRight, Droplets, TreePine, HeartHandshake, Sprout, Camera, Mail } from "lucide-react";
 type R = Record<string, any>;
 const B = { south: 6, north: 38, west: 68, east: 98 };
 const stamp = (v: any) => (v ? new Date(v).toLocaleString("en-IN", { day: "2-digit", month: "short", hour: "2-digit", minute: "2-digit" }) + " UTC+5:30" : "time unavailable");
 export default function HomeV2({ useData, useOpenAQ, setMeta }: { useData: any; useOpenAQ: any; setMeta: () => void }) {
   useEffect(() => { setMeta(); }, []);
+  const [homeMapMode, setHomeMapMode] = useState<"heat" | "points">("heat");
   const air = useData("air_quality_readings"), weather = useData("weather_readings"), events = useData("natural_events", "event_date"), bio = useData("biodiversity_observations"), fires = useData("fire_detections", "detected_at"), oaq = useOpenAQ();
   const pts: R[] = air.data.filter((r: R) => Number.isFinite(Number(r.latitude)) && Number.isFinite(Number(r.longitude)));
   const a: R | undefined = air.data[0], w: R | undefined = weather.data[0];
+  const heatPoints = pts.slice(0, 1500).map((r: R) => [Number(r.latitude), Number(r.longitude), Math.max(.12, Math.min(1, Number(r.us_aqi || 0) / 250))] as [number, number, number]);
   const inIndia = events.data.filter((r: R) => +r.latitude >= B.south && +r.latitude <= B.north && +r.longitude >= B.west && +r.longitude <= B.east).length;
   const rows: [any, string, string, string][] = [
     [Wind, "Air quality · modelled", a?.us_aqi != null ? "US AQI " + Number(a.us_aqi).toFixed(0) : "—", a ? stamp(a.observed_at) : "No reading stored"],
@@ -37,12 +40,12 @@ export default function HomeV2({ useData, useOpenAQ, setMeta }: { useData: any; 
       <section className="pb-sec"><div className="pb-wrap">
         <div className="pb-head"><div><div className="pb-eyebrow" style={{ color: "var(--pb-forest)" }}>The atlas</div><h2 className="pb-h2">Explore India's <em>environment.</em></h2></div><Link className="pb-link" to="/insights/">Open Insights <ArrowUpRight size={16} /></Link></div>
         <div className="pb-atlas">
-          <div className="pb-map" role="img" aria-label="Map of modelled air-quality locations in India">
-            <MapContainer center={[22.8, 79]} zoom={4} scrollWheelZoom={false}>
+          <div className="pb-map-shell"><div className="pb-map-mode" role="group" aria-label="Homepage map view"><button type="button" className={homeMapMode==="heat"?"active":""} onClick={()=>setHomeMapMode("heat")} aria-pressed={homeMapMode==="heat"}>Heatmap</button><button type="button" className={homeMapMode==="points"?"active":""} onClick={()=>setHomeMapMode("points")} aria-pressed={homeMapMode==="points"}>Points</button></div><div className="pb-map" aria-label="Map of modelled air-quality locations in India">
+            <MapContainer center={[22.8, 79]} zoom={4} scrollWheelZoom={true}>
               <TileLayer attribution="&copy; OpenStreetMap contributors &copy; CARTO" url="https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png" />
-              {pts.map((p, i) => <CircleMarker key={p.id || i} center={[Number(p.latitude), Number(p.longitude)]} radius={7} pathOptions={{ color: "#fff", weight: 1.5, fillColor: "#176B3A", fillOpacity: .85 }}><Popup><b>{p.location_name || "Air-quality location"}</b><br />US AQI (modelled): {p.us_aqi ?? "not supplied"}<br />{stamp(p.observed_at)}</Popup></CircleMarker>)}
+              {homeMapMode==="heat"?<HeatLayer points={heatPoints}/>:pts.map((p, i) => <CircleMarker key={p.id || i} center={[Number(p.latitude), Number(p.longitude)]} radius={7} pathOptions={{ color: "#fff", weight: 1.5, fillColor: "#176B3A", fillOpacity: .85 }}><Popup><b>{p.location_name || "Air-quality location"}</b><br />US AQI (modelled): {p.us_aqi ?? "not supplied"}<br />{stamp(p.observed_at)}</Popup></CircleMarker>)}
             </MapContainer>
-          </div>
+          </div></div>
           <nav className="pb-layers" aria-label="Explore by signal"><b>Explore by signal</b>
             <Link to="/insights/#layer=modelled-air"><Wind size={18} />Modelled air quality</Link><Link to="/insights/#layer=biodiversity"><Leaf size={18} />Biodiversity</Link><Link to="/insights/#layer=events"><Activity size={18} />Natural events</Link><Link to="/insights/#layer=fire"><Flame size={18} />Satellite fire detections</Link>
             <small>{air.loading ? "Loading map observations…" : pts.length ? pts.length + " mapped locations" : "No mappable coordinates stored yet."}</small>
