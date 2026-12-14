@@ -1,0 +1,38 @@
+
+/* Editorial fieldnotes — asymmetric, Pinterest-inspired research board */
+.fieldnotes-head{display:grid;grid-template-columns:1.05fr .75fr;gap:8%;align-items:end;margin:0 0 34px}
+.fieldnotes-head h2{font:400 clamp(48px,6vw,78px)/.9 var(--pb-serif);letter-spacing:-.045em;color:var(--pb-forest);margin:14px 0 0}
+.fieldnotes-head h2 em,.fieldnote-card h3 em{color:#81946f;font-style:italic}
+.fieldnotes-head>p{font-size:12px;line-height:1.9;color:#68766a;max-width:480px;margin:0 0 5px}
+.fieldnotes-grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px;align-items:stretch}
+.fieldnote-card{position:relative;min-width:0;background:#fbfaf5;border:1px solid #dce1d8;padding:clamp(20px,2.5vw,32px);overflow:hidden;box-shadow:0 12px 35px rgba(18,43,29,.045)}
+.fieldnote-air{grid-column:span 7;background:linear-gradient(145deg,#fbfaf5 0%,#edf1e8 100%)}
+.fieldnote-events{grid-column:span 5;background:#f2eee5}
+.fieldnote-bio{grid-column:span 5;background:#e8eee4}
+.fieldnote-trends{grid-column:span 7;background:#f9f8f2}
+.fieldnote-label{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#718568;font-size:8px;font-weight:700;letter-spacing:.15em}
+.fieldnote-label svg{width:19px;height:19px;stroke-width:1.5;color:#6d8763;flex:0 0 auto}
+.fieldnote-card h3{font:400 clamp(29px,3vw,42px)/.98 var(--pb-serif);letter-spacing:-.025em;color:#193b2a;margin:24px 0 10px}
+.fieldnote-card>p{font-size:10px;line-height:1.8;color:#6a766a;max-width:540px;min-height:52px;margin:0}
+.fieldnote-chart{margin-top:17px;min-height:210px}
+.fieldnote-foot{display:flex;align-items:baseline;gap:10px;border-top:1px solid rgba(30,58,40,.14);padding-top:13px;margin-top:14px}
+.fieldnote-foot b{font:400 27px var(--pb-serif);color:#23442f}
+.fieldnote-foot span{font-size:9px;color:#718071}
+.taxa-list{margin-top:22px;display:grid;gap:13px;min-height:210px;align-content:start}
+.taxa-row{position:relative;display:grid;grid-template-columns:25px minmax(0,1fr) auto;gap:8px;align-items:center;padding:0 0 12px;border-bottom:1px solid #d5dfd1}
+.taxa-rank{font-size:8px;color:#91a188;letter-spacing:.1em}
+.taxa-name{font:italic 15px var(--pb-serif);color:#264630;overflow-wrap:anywhere}
+.taxa-count{font-size:10px;font-weight:700;color:#3c5e42;font-variant-numeric:tabular-nums}
+.taxa-row i{position:absolute;left:33px;bottom:0;height:2px;background:#78956d;max-width:calc(100% - 45px);opacity:.8}
+.city-delta-list{margin-top:20px;display:grid;min-height:210px;align-content:start}
+.city-delta-row{display:grid;grid-template-columns:minmax(0,1fr) 72px 78px;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid #e0e4da}
+.city-delta-row>span{font-size:11px;font-weight:600;color:#344b39}
+.city-delta-row>b{font:400 21px var(--pb-serif);text-align:right;color:#536f51;font-variant-numeric:tabular-nums}
+.city-delta-row>b.delta-up{color:#a75f42}
+.city-delta-row>b.delta-down{color:#477d69}
+.city-delta-row>small{font-size:8px;color:#849083;text-align:right}
+.fieldnotes-disclaimer{display:flex;align-items:flex-start;gap:12px;padding:17px 20px;margin-top:17px;background:#e6ece2;border:1px solid #d7e0d3;color:#526b52}
+.fieldnotes-disclaimer svg{width:17px;height:17px;flex:0 0 auto;margin-top:2px}
+.fieldnotes-disclaimer p{font-size:10px;line-height:1.8;color:#60705f;margin:0}
+@media(max-width:850px){.fieldnotes-head{grid-template-columns:1fr;gap:16px}.fieldnote-air,.fieldnote-events,.fieldnote-bio,.fieldnote-trends{grid-column:span 6}.fieldnote-trends{grid-column:span 12}}
+@media(max-width:600px){.fieldnotes-grid{grid-template-columns:1fr;gap:12px}.fieldnote-air,.fieldnote-events,.fieldnote-bio,.fieldnote-trends{grid-column:1}.fieldnotes-head h2{font-size:52px}.fieldnote-card{padding:21px}.fieldnote-card h3{font-size:34px}.fieldnote-card>p{min-height:0}.fieldnote-chart{min-height:190px}.taxa-list,.city-delta-list{min-height:0}.city-delta-row{grid-template-columns:minmax(0,1fr) 62px 70px}}
