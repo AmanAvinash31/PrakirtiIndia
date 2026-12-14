@@ -88,7 +88,7 @@ const layerRows:R[]=layer==="modelled-air"?air.data as R[]:layer==="ground-air"?
 const pts=layerRows.filter(r=>Number.isFinite(Number(r.latitude))&&Number.isFinite(Number(r.longitude))&&r.latitude!==null&&r.longitude!==null);
 const signalRows=[...air.data].filter(r=>r.us_aqi!=null).sort((a,b)=>Number(b.us_aqi)-Number(a.us_aqi)).slice(0,6);
 const maxAqi=Math.max(1,...signalRows.map(r=>Number(r.us_aqi)||0));
-const validAqi=air.data.filter(r=>r.us_aqi!=null&&r.us_aqi!=="").map(r=>Number(r.us_aqi)).filter(v=>Number.isFinite(v)).sort((a,b)=>a-b);
+const validAqi=air.data.filter(r=>r.us_aqi!=null).map(r=>Number(r.us_aqi)).filter(v=>Number.isFinite(v)).sort((a,b)=>a-b);
 const medianAqi=validAqi.length?(validAqi.length%2?validAqi[(validAqi.length-1)/2]:(validAqi[validAqi.length/2-1]+validAqi[validAqi.length/2])/2):null;
 const highestAqi=signalRows[0];
 const airCities=Array.from(new Set(air.data.map(r=>r.location_name).filter(Boolean) as string[])).sort((a,b)=>a.localeCompare(b));
