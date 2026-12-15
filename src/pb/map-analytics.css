@@ -23,7 +23,7 @@
 .ma-workspace-heading h2,.ma-analytics-heading h2{font:500 clamp(27px,3.2vw,40px)/1.12 Georgia,serif;letter-spacing:-.035em;margin:10px 0 0}
 .ma-workspace-heading h2 em,.ma-analytics-heading h2 em{color:#47744f}
 .ma-range{display:grid;gap:7px;font-size:10px;letter-spacing:.04em;color:#68766b;min-width:190px}
-.ma-range select{border:1px solid #d6dfd3;background:#fffdf7;color:#24372b;padding:10px 12px;border-radius:2px;font:500 12px inherit;min-height:40px}
+.ma-range select{border:1px solid #d6dfd3;background:#fffdf7;color:#24372b;padding:10px 12px;border-radius:2px;font:500 12px system-ui,sans-serif;min-height:40px}
 .ma-layer-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid #dce3d8;background:#fffdf8;margin-bottom:16px}
 .ma-layer-tabs button{appearance:none;border:0;border-right:1px solid #e2e7df;border-bottom:1px solid #e2e7df;background:transparent;display:flex;align-items:center;gap:11px;text-align:left;padding:13px 14px;min-width:0;color:#415246;cursor:pointer;transition:background .18s ease,color .18s ease}
 .ma-layer-tabs button:nth-child(4n){border-right:0}
