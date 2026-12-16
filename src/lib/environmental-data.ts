@@ -9,7 +9,8 @@ export type EnvironmentalTable =
   | "weather_readings"
   | "natural_events"
   | "biodiversity_observations"
-  | "fire_detections";
+  | "fire_detections"
+  | "water_quality_observations";
 
 export type EnvironmentalRow<T extends EnvironmentalTable> = Tables[T]["Row"];
 
