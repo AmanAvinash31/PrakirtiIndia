@@ -24,7 +24,7 @@ const LAYERS: { id: Layer; label: string; sub: string; color: string; icon: type
   { id: "biodiversity", label: "Biodiversity", sub: "GBIF occurrence records", color: "#78a65d", icon: Leaf, available: true },
   { id: "fire", label: "Forest fire detections", sub: "NASA FIRMS · currently empty", color: "#c45f45", icon: Flame, available: true },
   { id: "water", label: "Water monitoring", sub: "CPCB manual observations", color: "#4c9ac0", icon: Droplets, available: true },
-  { id: "land", label: "Land & forests", sub: "No connected dataset yet", color: "#83a65a", icon: Leaf, available: false }
+  { id: "land", label: "Land & forests", sub: "FSI ISFR 2023 · state/UT assessment", color: "#83a65a", icon: Leaf, available: true }
 ];
 
 function stamp(value: unknown) {
@@ -51,6 +51,7 @@ export default function MapAnalytics({ useData, useOpenAQ, setMeta }: Props) {
   const biodiversity = useData("biodiversity_observations", "observed_at", 500);
   const fires = useData("fire_detections", "detected_at", 500);
   const water = useData("water_quality_observations", "sampled_at", 1500);
+  const forest = useData("forest_cover_assessments", "forest_tree_cover_2023_km2", 100);
   const [layer, setLayer] = useState<Layer>("modelled-air");
   const [range, setRange] = useState<Range>("7d");
   const [mapMode, setMapMode] = useState<"heat" | "points">("heat");
@@ -71,15 +72,21 @@ export default function MapAnalytics({ useData, useOpenAQ, setMeta }: Props) {
   const biodiversityRows = useMemo(() => biodiversity.data.filter((r: Row) => isIndia(r) && inRange(r, "observed_at", range)), [biodiversity.data, range]);
   const fireRows = useMemo(() => fires.data.filter((r: Row) => isIndia(r) && inRange(r, "detected_at", range)), [fires.data, range]);
   const waterRows = useMemo(() => water.data.filter((r: Row) => isIndia(r) && inRange(r, "sampled_at", range)), [water.data, range]);
+  const forestRows = useMemo(() => forest.data.filter((r: Row) => !r.is_national_total), [forest.data]);
+  const forestTotal = useMemo(() => forest.data.find((r: Row) => r.is_national_total), [forest.data]);
+  const forestTop = useMemo(() => [...forestRows].sort((a: Row, b: Row) => Number(b.forest_cover_2023_km2) - Number(a.forest_cover_2023_km2)).slice(0, 8), [forestRows]);
+  const forestMax = Math.max(1, ...forestTop.map((r: Row) => Number(r.forest_cover_2023_km2) || 0));
+  const fmtKm2 = (value: unknown) => Number.isFinite(Number(value)) ? Number(value).toLocaleString("en-IN", { maximumFractionDigits: 2 }) : "—";
 
   const active = LAYERS.find(item => item.id === layer)!;
   const rows: Row[] = layer === "modelled-air" ? airRows : layer === "ground-air" ? groundRows : layer === "weather" ? weatherRows : layer === "events" ? eventRows : layer === "biodiversity" ? biodiversityRows : layer === "fire" ? fireRows : layer === "water" ? waterRows : [];
-  const loading = layer === "modelled-air" ? air.loading : layer === "ground-air" ? ground.loading : layer === "weather" ? weather.loading : layer === "events" ? events.loading : layer === "biodiversity" ? biodiversity.loading : layer === "fire" ? fires.loading : layer === "water" ? water.loading : false;
-  const error = layer === "modelled-air" ? air.error : layer === "ground-air" ? ground.error : layer === "weather" ? weather.error : layer === "events" ? events.error : layer === "biodiversity" ? biodiversity.error : layer === "fire" ? fires.error : layer === "water" ? water.error : "";
-  const dateField = layer === "events" ? "event_date" : layer === "fire" ? "detected_at" : layer === "water" ? "sampled_at" : "observed_at";
+  const loading = layer === "modelled-air" ? air.loading : layer === "ground-air" ? ground.loading : layer === "weather" ? weather.loading : layer === "events" ? events.loading : layer === "biodiversity" ? biodiversity.loading : layer === "fire" ? fires.loading : layer === "water" ? water.loading : layer === "land" ? forest.loading : false;
+  const error = layer === "modelled-air" ? air.error : layer === "ground-air" ? ground.error : layer === "weather" ? weather.error : layer === "events" ? events.error : layer === "biodiversity" ? biodiversity.error : layer === "fire" ? fires.error : layer === "water" ? water.error : layer === "land" ? forest.error : "";
+  const dateField = layer === "events" ? "event_date" : layer === "fire" ? "detected_at" : layer === "water" ? "sampled_at" : layer === "land" ? "reference_period" : "observed_at";
   const heatPoints = useMemo(() => airRows.filter((r: Row) => Number.isFinite(Number(r.us_aqi))).map((r: Row) => [Number(r.latitude), Number(r.longitude), Math.max(.12, Math.min(1, Number(r.us_aqi) / 250))] as [number, number, number]), [airRows]);
   const dailyActivity = useMemo(() => {
     const counts = new Map<string, number>();
+    if (layer === "land") return forestTop.map((row: Row) => ({ day: row.state_ut, records: Number(row.forest_cover_2023_km2) || 0 }));
     rows.forEach(row => {
       const value = Date.parse(String(row[dateField] ?? ""));
       if (!Number.isFinite(value)) return;
@@ -87,23 +94,24 @@ export default function MapAnalytics({ useData, useOpenAQ, setMeta }: Props) {
       counts.set(key, (counts.get(key) ?? 0) + 1);
     });
     return [...counts.entries()].map(([day, records]) => ({ day, records })).reverse().slice(-12);
-  }, [rows, dateField]);
-  const latest = rows[0];
+  }, [rows, dateField, layer, forestTop]);
+  const latest = layer === "land" ? forestTotal : rows[0];
   const latestValue = layer === "modelled-air" ? latest?.us_aqi == null ? "—" : Number(latest.us_aqi).toFixed(0) + " US AQI"
     : layer === "ground-air" ? latest ? Number(latest.value).toLocaleString("en-IN", { maximumFractionDigits: 2 }) + " " + (latest.parameter_units ?? "") : "—"
     : layer === "weather" ? latest?.temperature_c == null ? "—" : Number(latest.temperature_c).toFixed(1) + "°C"
     : layer === "events" ? latest?.category ?? "Event record"
     : layer === "biodiversity" ? latest?.common_name || latest?.scientific_name || "Occurrence record"
-    : layer === "fire" ? rows.length.toLocaleString("en-IN") + " detections" : layer === "water" ? latest ? String(latest.raw_value ?? "—") + " " + String(latest.unit ?? "") + " · " + String(latest.parameter_name ?? "measurement") : "No sample" : "Not connected";
+    : layer === "fire" ? rows.length.toLocaleString("en-IN") + " detections" : layer === "water" ? latest ? String(latest.raw_value ?? "—") + " " + String(latest.unit ?? "") + " · " + String(latest.parameter_name ?? "measurement") : "No sample" : layer === "land" ? latest ? fmtKm2(latest.forest_tree_cover_2023_km2) + " km²" : "No assessment" : "Not connected";
   const coverage = layer === "modelled-air" ? "Modelled estimates from the latest bounded database query. Not ground-monitor readings."
     : layer === "ground-air" ? "One latest returned reading per mapped OpenAQ location. Coverage is limited to participating stations."
     : layer === "weather" ? "Stored weather snapshots from selected India locations; not a complete national weather grid."
     : layer === "events" ? "Geolocated natural-event records inside the India-region bounding box."
     : layer === "biodiversity" ? "GBIF occurrence records with coordinates; not a census of species or populations."
     : layer === "fire" ? "Satellite detections are not independently confirmed ground fires."
-    : layer === "water" ? "CPCB manual surface-water samples from NWDP. Sampling is periodic, not real-time; only georeferenced returned rows are mapped."
+     : layer === "water" ? "CPCB manual surface-water samples from NWDP. Sampling is periodic, not real-time; only georeferenced returned rows are mapped."
+    : layer === "land" ? "Forest Survey of India ISFR 2023 state/UT assessment. Historical land-cover totals are not live observations and the source contains no point coordinates."
     : "This dataset is not connected yet.";
-  const noData = !loading && !error && rows.length === 0;
+  const noData = !loading && !error && (layer === "land" ? forestRows.length === 0 : rows.length === 0);
 
   function popup(row: Row) {
     if (layer === "modelled-air") return <><b>{row.location_name || "Modelled air-quality location"}</b><br/>US AQI: {row.us_aqi ?? "Not supplied"}<br/>PM2.5: {row.pm2_5 ?? "Not supplied"} µg/m³<br/>{stamp(row.observed_at)}<br/><small>Open-Meteo modelled estimate</small></>;
