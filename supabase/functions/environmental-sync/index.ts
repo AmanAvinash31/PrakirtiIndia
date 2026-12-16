@@ -390,31 +390,31 @@ function parseCsvRows(text:string):string[][] {
     if(quoted){if(ch==='"'&&text[i+1]==='"'){cell+='"';i++;}else if(ch==='"')quoted=false;else cell+=ch;}
     else if(ch==='"')quoted=true;
     else if(ch===","){row.push(cell);cell="";}
-    else if(ch==="\\n"){row.push(cell.replace(/\\r$/,""));if(row.some(v=>v.trim()))rows.push(row);row=[];cell="";}
+    else if(ch==="\n"){row.push(cell.replace(/\r$/,""));if(row.some(v=>v.trim()))rows.push(row);row=[];cell="";}
     else cell+=ch;
   }
-  row.push(cell.replace(/\\r$/,""));if(row.some(v=>v.trim()))rows.push(row);
+  row.push(cell.replace(/\r$/,""));if(row.some(v=>v.trim()))rows.push(row);
   return rows;
 }
 function waterHeader(value:string):string {
-  return value.toLowerCase().replace(/\\u00a0/g," ").replace(/[^a-z0-9]+/g," ").trim();
+  return value.toLowerCase().replace(/\u00a0/g," ").replace(/[^a-z0-9]+/g," ").trim();
 }
 function waterDate(value:string):string|null {
   const v=value.trim(); if(!v)return null;
-  const m=v.match(/^(\\d{1,2})[\\/-](\\d{1,2})[\\/-](\\d{4})$/);
+  const m=v.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
   if(m){const day=Number(m[1]),month=Number(m[2]),year=Number(m[3]);const d=new Date(Date.UTC(year,month-1,day));if(d.getUTCFullYear()===year&&d.getUTCMonth()===month-1&&d.getUTCDate()===day)return d.toISOString().slice(0,10);return null;}
   const d=new Date(v);return Number.isNaN(d.getTime())?null:d.toISOString().slice(0,10);
 }
 function waterValue(value:string):{numeric:number|null;text:string|null} {
   const v=value.trim();if(!v)return{numeric:null,text:null};
-  if(/^(ND|BDL|BQL|NA|N\\/A|not detected|below detection limit)$/i.test(v)||/^[<>]/.test(v))return{numeric:null,text:v};
-  if(/^-?(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][+-]?\\d+)?$/.test(v)){const n=Number(v);return Number.isFinite(n)?{numeric:n,text:null}:{numeric:null,text:v};}
+  if(/^(ND|BDL|BQL|NA|N\/A|not detected|below detection limit)$/i.test(v)||/^[<>]/.test(v))return{numeric:null,text:v};
+  if(/^-?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(v)){const n=Number(v);return Number.isFinite(n)?{numeric:n,text:null}:{numeric:null,text:v};}
   return{numeric:null,text:v};
 }
 function waterUnit(header:string):string|null {
-  const m=header.match(/[\\[(]([^\\])]+)[\\])]/);if(m)return m[1].trim();
-  const u=header.match(/(mg\\s*\\/?\\s*l|ug\\s*\\/?\\s*l|µg\\s*\\/?\\s*l|ppm|ppb|ntu|mpn\\s*\\/?\\s*100\\s*ml|°\\s*c|deg\\s*c|cfu\\s*\\/?\\s*ml)/i);
-  return u?.[1]?.replace(/\\s+/g," ").trim()??null;
+  const m=header.match(/[\[(]([^\])]+)[\])]/);if(m)return m[1].trim();
+  const u=header.match(/(mg\s*\/?\s*l|ug\s*\/?\s*l|µg\s*\/?\s*l|ppm|ppb|ntu|mpn\s*\/?\s*100\s*ml|°\s*c|deg\s*c|cfu\s*\/?\s*ml)/i);
+  return u?.[1]?.replace(/\s+/g," ").trim()??null;
 }
 async function syncCpcbWaterQuality() {
   const source="cpcb_nwdp";
@@ -442,9 +442,9 @@ async function syncCpcbWaterQuality() {
         const body=await detail.json();if(body.success!==true)throw new Error("NWDP dataset metadata unavailable for "+kind);
         resources=body.result?.resources??[];
       }
-      const csvs=resources.filter((r:any)=>String(r.format??"").toLowerCase().includes("csv")||/\\.csv(?:$|\\?)/i.test(String(r.url??"")));
+      const csvs=resources.filter((r:any)=>String(r.format??"").toLowerCase().includes("csv")||/\.csv(?:$|\?)/i.test(String(r.url??"")));
       const current=csvs.filter((r:any)=>/2021|2022|2023|2024|2025|2026|2027|2028|2029|2030/.test(String(r.name??"")+" "+String(r.description??"")));
-      const pool=(current.length?current:csvs.filter((r:any)=>!/1961\\s*[-–]\\s*2020/i.test(String(r.name??"")+" "+String(r.description??"")))).sort((a:any,b:any)=>String(a.name??"").localeCompare(String(b.name??"")));
+      const pool=(current.length?current:csvs.filter((r:any)=>!/1961\s*[-–]\s*2020/i.test(String(r.name??"")+" "+String(r.description??"")))).sort((a:any,b:any)=>String(a.name??"").localeCompare(String(b.name??"")));
       if(!pool.length)continue;
       const bucket=Math.floor(Date.now()/(6*60*60*1000));
       const start=(bucket*2)%pool.length;
@@ -457,9 +457,9 @@ async function syncCpcbWaterQuality() {
       if(!/^https:\/\//i.test(resourceUrl)){resourceStats.push({dataset:item.kind,resource:String(resource.name??resource.id),rows:0,measurements:0,status:"skipped_no_download_url"});continue;}
       const response=await fetch(resourceUrl,{headers:{"Accept":"text/csv,*/*","User-Agent":"PrakirtiBharat/1.0"},signal:AbortSignal.timeout(45000)});
       if(!response.ok)throw new Error("CPCB CSV download failed for "+String(resource.name??resource.id)+" (HTTP "+response.status+")");
-      const csvText=(await response.text()).replace(/^\\uFEFF/,"");
+      const csvText=(await response.text()).replace(/^\uFEFF/,"");
       if(csvText.length>12_000_000)throw new Error("CPCB resource exceeds the 12 MB safety limit: "+String(resource.name??resource.id));
-      if(!csvText.trim()||/^(<(!doctype|html)|\\{)/i.test(csvText.trim()))throw new Error("CPCB resource did not return a readable CSV: "+String(resource.name??resource.id));
+      if(!csvText.trim()||/^(<(!doctype|html)|\{)/i.test(csvText.trim()))throw new Error("CPCB resource did not return a readable CSV: "+String(resource.name??resource.id));
       const parsed=parseCsvRows(csvText);if(parsed.length<2)throw new Error("CPCB CSV has no data rows: "+String(resource.name??resource.id));
       const headers=parsed[0].map((h:string)=>h.trim());const norm=headers.map(waterHeader);
       const find=(patterns:RegExp[])=>norm.findIndex((h:string)=>patterns.some(p=>p.test(h)));
@@ -487,12 +487,12 @@ async function syncCpcbWaterQuality() {
         const candidates:{name:string;value:string;unit:string|null;code:string}[]=[];
         if(parameterIndex>=0&&valueIndex>=0){
           const name=raw[headers[parameterIndex]];const value=raw[headers[valueIndex]];
-          if(name&&value)candidates.push({name,value,unit:unitIndex>=0?raw[headers[unitIndex]]||null:null,code:waterHeader(name).replace(/\\s+/g,"_")});
+          if(name&&value)candidates.push({name,value,unit:unitIndex>=0?raw[headers[unitIndex]]||null:null,code:waterHeader(name).replace(/\s+/g,"_")});
         }else{
           headers.forEach((h:string,i:number)=>{
             if(metadataColumn(norm[i]))return;const value=String(cells[i]??"").trim();if(!value)return;
-            const unit=waterUnit(h);const cleanName=h.replace(/[\\[(][^\\])]+[\\])]/g,"").trim();
-            candidates.push({name:cleanName,value,unit,code:waterHeader(cleanName).replace(/\\s+/g,"_")||"parameter_"+i});
+            const unit=waterUnit(h);const cleanName=h.replace(/[\[(][^\])]+[\])]/g,"").trim();
+            candidates.push({name:cleanName,value,unit,code:waterHeader(cleanName).replace(/\s+/g,"_")||"parameter_"+i});
           });
         }
         for(const itemValue of candidates){
