@@ -30,7 +30,7 @@ function Footer(){return <footer><div className="foot"><div><Link to="/" classNa
 function Eyebrow({children}:{children:React.ReactNode}){return <div className="eyebrow"><i/>{children}</div>}
 function Home(){
 useEffect(()=>{updatePageMeta("Prakirti Bharat — India's Environmental Intelligence","Public environmental data, explainers and practical action for a greener, healthier and more resilient Bharat.","/");},[]);
-const air=useData("air_quality_readings"),weather=useData("weather_readings"),events=useData("natural_events","event_date"),bio=useData("biodiversity_observations"),fires=useData("fire_detections","detected_at"),openaq=useOpenAQ();
+const air=useData("air_quality_readings"),weather=useData("weather_readings"),events=useData("natural_events","event_date"),bio=useData("biodiversity_observations"),fires=useData("fire_detections","detected_at"),openaq=useOpenAQ(),water=useData("water_quality_observations","sampled_at",2000),forest=useData("forest_cover_assessments","forest_cover_2023_km2",100);
 const points=air.data.filter(r=>Number.isFinite(Number(r.latitude))&&Number.isFinite(Number(r.longitude)));
 const latest=air.data[0],latestWeather=weather.data[0];
 const totalBio=bio.data.length,activeEvents=events.data.filter((r:R)=>Number(r.latitude)>=INDIA_EVENT_BOUNDS.south&&Number(r.latitude)<=INDIA_EVENT_BOUNDS.north&&Number(r.longitude)>=INDIA_EVENT_BOUNDS.west&&Number(r.longitude)<=INDIA_EVENT_BOUNDS.east).length,fireCount=fires.data.length;
@@ -115,8 +115,14 @@ const latestBio=bio.data.map(r=>r.observed_at).filter(Boolean).sort().slice(-1)[
 const latestBioAgeDays=latestBio?Math.max(0,Math.floor((Date.now()-Date.parse(latestBio))/86400000)):null;
 const latestGround=openaq.data.map(r=>r.observed_at).filter(Boolean).sort().slice(-1)[0];
 
-const allErrors=[air.error,weather.error,events.error,bio.error,fires.error,openaq.error].filter(Boolean);
-const total=air.data.length+weather.data.length+indiaEvents.length+bio.data.length+fires.data.length+openaq.data.length;
+const allErrors=[air.error,weather.error,events.error,bio.error,fires.error,openaq.error,water.error,forest.error].filter(Boolean);
+const waterStates=new Set(water.data.map((r:R)=>r.state).filter(Boolean));
+const waterParameters=new Set(water.data.map((r:R)=>r.parameter_name).filter(Boolean));
+const waterLatest=water.data.filter((r:R)=>r.sampled_at).sort((a:R,b:R)=>Date.parse(b.sampled_at)-Date.parse(a.sampled_at))[0];
+const forestNational=forest.data.find((r:R)=>r.is_national_total);
+const forestStates=forest.data.filter((r:R)=>!r.is_national_total);
+const forestDeclines=forestStates.filter((r:R)=>Number(r.forest_cover_change_km2)<0).length;
+const total=air.data.length+weather.data.length+indiaEvents.length+bio.data.length+fires.data.length+openaq.data.length+water.data.length+forest.data.length;
 const layerName:Record<Layer,string>={"modelled-air":"Modelled air quality","ground-air":"Ground air monitors","weather":"Weather","events":"Natural events","biodiversity":"Biodiversity","fire":"Satellite fire detections"};
 const layerColor:Record<Layer,string>={"modelled-air":"#c77d43","ground-air":"#287b68","weather":"#4b81a6","events":"#9a7540","biodiversity":"#62864b","fire":"#b94d37"};
 const emptyLayerMessage:Record<Layer,string>={"modelled-air":"No modelled air-quality records with usable coordinates are available in this query.","ground-air":"No ground-monitor records with usable coordinates are in this result. Measurements may exist without mappable location data.","weather":"No weather records with usable coordinates are available in this query.","events":"No natural-event records inside the India-region bounding box have usable coordinates in this query.","biodiversity":"No biodiversity observations with usable coordinates are available in this query.","fire":"No satellite detections are stored in this result. An empty feed is not evidence of zero fire risk; check its time window, geographic coverage and source run history."};
@@ -207,6 +213,33 @@ return <main id="main-content" className="insights-v2 insights-command">
     </article>
   </div>
   <div className="fieldnotes-disclaimer"><ShieldCheck/><p><b>Editorial rule:</b> a chart is only as representative as its input. These panels describe the current database query window; they do not imply national completeness, environmental causation or official alert status.</p></div>
+</section>
+
+<section className="insights-evidence-section" aria-labelledby="insights-evidence-title">
+<div className="insights-section-heading"><div><div className="insights-index">06 <span>/ LAND & WATER EVIDENCE</span></div><Eyebrow>INDIA-SPECIFIC REFERENCE DATA</Eyebrow><h2 id="insights-evidence-title">Beyond the atmosphere, <em>into the landscape.</em></h2></div><p>Two additional evidence sets now join the intelligence workspace: FSI's national forest-cover assessment and CPCB surface-water sampling records. Their dates and geographic coverage are shown rather than implied.</p></div>
+<div className="insights-evidence-grid">
+<article className="insights-evidence-card">
+<div className="insights-evidence-top"><span>01 / FOREST & TREE COVER</span><TreePine size={19}/></div>
+<div className="insights-evidence-number">{forest.loading?"—":forestNational?Number(forestNational.forest_tree_cover_2023_km2).toLocaleString("en-IN",{maximumFractionDigits:0}):"—"}</div>
+<div className="insights-evidence-unit">km² · combined national cover</div>
+<p>FSI's India State of Forest Report 2023 reports forest and tree cover together at {forest.loading?"—":forestNational?Number(forestNational.forest_tree_cover_percent).toFixed(2)+"%":"not available"} of India's geographical area.</p>
+<div className="insights-evidence-facts"><span><b>{forest.loading?"—":forestStates.length}</b> state / UT records</span><span><b>{forest.loading?"—":forestDeclines}</b> with reported forest-cover decline</span></div>
+<div className="insights-evidence-caveat"><ShieldCheck size={15}/><span>Historical assessment, not live monitoring. Imagery was generally acquired Oct–Dec 2021, with some regions through Apr 2022.</span></div>
+<a href="https://fsi.nic.in/forest-report-2023" target="_blank" rel="noreferrer">FSI report and methodology <ArrowUpRight size={14}/></a>
+{forest.error&&<small className="insights-evidence-error">Forest assessment could not be loaded from the database.</small>}
+</article>
+<article className="insights-evidence-card">
+<div className="insights-evidence-top"><span>02 / SURFACE-WATER QUALITY</span><Droplets size={19}/></div>
+<div className="insights-evidence-number">{water.loading?"—":water.data.length.toLocaleString("en-IN")}</div>
+<div className="insights-evidence-unit">parameter measurements stored</div>
+<p>CPCB observations published through the National Water Data Portal. Each row represents a parameter result, not a unique water body or real-time sensor.</p>
+<div className="insights-evidence-facts"><span><b>{water.loading?"—":waterStates.size}</b> states represented</span><span><b>{water.loading?"—":waterParameters.size}</b> parameters recorded</span></div>
+<div className="insights-evidence-caveat"><Clock3 size={15}/><span>Latest sample date: {water.loading?"checking…":waterLatest?.sampled_at?new Date(waterLatest.sampled_at).toLocaleDateString("en-IN",{timeZone:"UTC",day:"2-digit",month:"short",year:"numeric"}):"not available"}. Sampling date is not ingestion date.</span></div>
+<a href="https://nwdp.nwic.gov.in/en/organization/cpcb" target="_blank" rel="noreferrer">CPCB datasets on NWDP <ArrowUpRight size={14}/></a>
+{water.error&&<small className="insights-evidence-error">Water observations could not be loaded from the database.</small>}
+</article>
+</div>
+<div className="insights-evidence-method"><Info size={16}/><p><b>How to interpret this section.</b> Forest-cover area and water-quality measurements are different evidence types and are not combined into a single environmental score. The first water-ingestion batch is limited to the states and historical sample dates currently present in the database; it must not be read as national coverage or current water conditions.</p></div>
 </section>
 
 <section className="source-health-section" aria-labelledby="source-health-title">
