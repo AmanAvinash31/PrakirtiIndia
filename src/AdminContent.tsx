@@ -106,7 +106,7 @@ export default function AdminContent() {
   };
   const editRow = (row: RowData) => {
     setEditing(row);
-    const next = { ...initialForm(section), ...row, published: Boolean(row.published) };
+    const next: FormData = { ...initialForm(section), ...row, published: Boolean(row.published) };
     if (section === "events") {
       next.starts_at = dateTimeLocal(row.starts_at);
       next.ends_at = dateTimeLocal(row.ends_at);
