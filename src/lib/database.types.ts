@@ -14,6 +14,34 @@ export type Database = {
   }
   public: {
     Tables: {
+      forest_cover_assessments: {
+        Row: {
+          assessment_year: number; created_at: string; forest_cover_2023_km2: number | null;
+          forest_cover_change_km2: number | null; forest_tree_cover_2023_km2: number | null;
+          forest_tree_cover_change_km2: number | null; forest_tree_cover_percent: number | null;
+          geographical_area_km2: number | null; id: number; is_national_total: boolean;
+          source_title: string; source_url: string; reference_period: string; state_ut: string;
+          tree_cover_2023_km2: number | null; tree_cover_change_km2: number | null;
+        };
+        Insert: {
+          assessment_year?: number; created_at?: string; forest_cover_2023_km2?: number | null;
+          forest_cover_change_km2?: number | null; forest_tree_cover_2023_km2?: number | null;
+          forest_tree_cover_change_km2?: number | null; forest_tree_cover_percent?: number | null;
+          geographical_area_km2?: number | null; id?: number; is_national_total?: boolean;
+          source_title: string; source_url: string; reference_period: string; state_ut: string;
+          tree_cover_2023_km2?: number | null; tree_cover_change_km2?: number | null;
+        };
+        Update: {
+          assessment_year?: number; created_at?: string; forest_cover_2023_km2?: number | null;
+          forest_cover_change_km2?: number | null; forest_tree_cover_2023_km2?: number | null;
+          forest_tree_cover_change_km2?: number | null; forest_tree_cover_percent?: number | null;
+          geographical_area_km2?: number | null; id?: number; is_national_total?: boolean;
+          source_title?: string; source_url?: string; reference_period?: string; state_ut?: string;
+          tree_cover_2023_km2?: number | null; tree_cover_change_km2?: number | null;
+        };
+        Relationships: [];
+      }
+
       water_quality_observations: {
         Row: {
           dataset_id: string; dataset_title: string; dataset_type: string; district: string | null;
