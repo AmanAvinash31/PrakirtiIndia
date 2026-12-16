@@ -974,6 +974,24 @@ export type Database = {
         }
         Relationships: []
       }
+      privacy_requests: {
+        Row: {
+          consent: boolean; created_at: string; details: string; id: string; ip_hash: string | null;
+          public_reference: string; request_type: string; requester_email: string;
+          status: Database["public"]["Enums"]["submission_status"]; updated_at: string;
+        };
+        Insert: {
+          consent: boolean; created_at?: string; details: string; id?: string; ip_hash?: string | null;
+          public_reference?: string; request_type: string; requester_email: string;
+          status?: Database["public"]["Enums"]["submission_status"]; updated_at?: string;
+        };
+        Update: {
+          consent?: boolean; created_at?: string; details?: string; id?: string; ip_hash?: string | null;
+          public_reference?: string; request_type?: string; requester_email?: string;
+          status?: Database["public"]["Enums"]["submission_status"]; updated_at?: string;
+        };
+        Relationships: [];
+      }
       pledges: {
         Row: {
           consent: boolean
