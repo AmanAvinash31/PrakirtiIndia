@@ -695,3 +695,26 @@ body{background:var(--paper-50);color:var(--ink-900);text-rendering:optimizeLegi
 @media(max-width:560px){.air-trend-comparison{grid-template-columns:1fr}.air-trend-comparison>div{grid-template-columns:1fr auto;align-items:center;padding:12px;border-right:0;border-bottom:1px solid #e5eae2}.air-trend-comparison>div:last-child{border-bottom:0}.air-trend-comparison small{grid-column:1/-1}.air-trend-comparison b{font-size:17px}}
 
 .ops-status.stale{background:#f7e9df;color:#a35c32}.ops-throughput{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 18px;margin:-26px 0 38px;background:#f1f3ec;border:1px solid #dce3d8;color:#68756d;font-size:11px}.ops-throughput>span{font-size:9px;letter-spacing:.13em;font-weight:700;color:#83907f}.ops-throughput>b{color:#294735}.ops-throughput>i{font-style:normal;color:#9aa595}.ops-throughput>small{margin-left:auto;color:#899388;font-size:10px}@media(max-width:700px){.ops-throughput{align-items:flex-start;flex-direction:column;gap:6px}.ops-throughput>i{display:none}.ops-throughput>small{margin-left:0}}
+
+
+/* India-specific evidence cards on Environmental Insights */
+.insights-evidence-section{margin:0 0 92px}
+.insights-evidence-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:28px}
+.insights-evidence-card{background:#e9ebe2;border:1px solid #dce1d6;padding:28px;display:flex;flex-direction:column;min-height:370px}
+.insights-evidence-top{display:flex;justify-content:space-between;align-items:center;color:#71866b;font-size:9px;font-weight:700;letter-spacing:.14em}
+.insights-evidence-top svg{color:#527c56;stroke-width:1.5}
+.insights-evidence-number{font:400 clamp(42px,5vw,62px)/1 var(--serif);color:#1d3b2d;margin-top:28px}
+.insights-evidence-unit{font-size:10px;color:#68756b;margin-top:7px}
+.insights-evidence-card>p{font-size:12px;line-height:1.8;color:#536257;margin:18px 0}
+.insights-evidence-facts{display:grid;grid-template-columns:1fr 1fr;gap:10px;border-top:1px solid #d2d9ce;border-bottom:1px solid #d2d9ce;padding:14px 0;margin-top:auto}
+.insights-evidence-facts span{font-size:10px;line-height:1.5;color:#657368}
+.insights-evidence-facts b{display:block;font:400 23px var(--serif);color:#294735}
+.insights-evidence-caveat{display:flex;gap:9px;align-items:flex-start;color:#6b745e;background:#e0e5d8;padding:12px;margin-top:14px;font-size:10px;line-height:1.65}
+.insights-evidence-caveat svg{flex:none;margin-top:1px}
+.insights-evidence-card>a{display:inline-flex;align-items:center;gap:7px;color:#315b3f;font-size:10px;font-weight:700;margin-top:16px}
+.insights-evidence-error{color:#9b4939;font-size:10px;margin-top:9px}
+.insights-evidence-method{display:flex;gap:12px;align-items:flex-start;border:1px solid #d9ded3;padding:17px 19px;margin-top:17px;color:#657368}
+.insights-evidence-method svg{flex:none;margin-top:2px}
+.insights-evidence-method p{font-size:11px;line-height:1.75;margin:0}
+.insights-evidence-method b{color:#304b38}
+@media(max-width:700px){.insights-evidence-grid{grid-template-columns:1fr}.insights-evidence-card{min-height:0;padding:22px}.insights-evidence-section{margin-bottom:65px}}
