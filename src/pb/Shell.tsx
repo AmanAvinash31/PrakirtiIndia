@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { Leaf, Menu, X, ArrowUpRight } from "lucide-react";
-export const NAV: [string, string][] = [["/", "Home"], ["/map/", "Map & Analytics"], ["/live-feeds/", "Live Feeds"], ["/insights/", "Insights"], ["/projects/", "Projects"], ["/about/", "About"]];
+export const NAV: [string, string][] = [["/", "Home"], ["/map/", "Map & Analytics"], ["/air-monitoring/", "Air Monitoring"], ["/live-feeds/", "Live Feeds"], ["/insights/", "Insights"], ["/projects/", "Projects"], ["/about/", "About"]];
 export function PBHeader() {
   const [open, setOpen] = useState(false);
   return (
