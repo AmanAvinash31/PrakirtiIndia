@@ -102,8 +102,11 @@ Deno.serve(async (req: Request) => {
   }
 
   const route = cleanText(payload.action, 40);
-  const forwarded = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  const ip = forwarded || req.headers.get("x-real-ip") || "unknown-client";
+  const forwardedChain = req.headers.get("x-forwarded-for")?.split(",").map((value) => value.trim()).filter(Boolean);
+  const ip = req.headers.get("cf-connecting-ip") ||
+    req.headers.get("x-real-ip") ||
+    forwardedChain?.at(-1) ||
+    "unknown-client";
   const limits: Record<string, number> = {
     volunteer: 3, pledge: 3, "privacy-request": 3, report: 5, "report-upload-url": 5, "report-status": 10,
   };
