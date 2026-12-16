@@ -60,7 +60,7 @@ async function readStats(config: typeof SOURCE_CONFIG[number]): Promise<Stat> {
     if ("extraTable" in config && config.extraTable) {
       const [extraCount, extraLatest] = await Promise.all([
         countRows(config.extraTable, config.id === "open_meteo" ? "open_meteo" : undefined),
-        config.extraField ? latestRow(config.extraTable, config.extraField, config.id === "open_meteo" ? "open_meteo" : undefined) : Promise.resolve(null)
+        ("extraField" in config && config.extraField) ? latestRow(config.extraTable, config.extraField, config.id === "open_meteo" ? "open_meteo" : undefined) : Promise.resolve(null)
       ]);
       total += extraCount;
       if (extraLatest && (!newest || Date.parse(extraLatest) > Date.parse(newest))) newest = extraLatest;
