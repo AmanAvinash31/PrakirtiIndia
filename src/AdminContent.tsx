@@ -163,7 +163,7 @@ export default function AdminContent() {
         };
         if (!payload.title || !payload.project_slug || !payload.state || !payload.summary) throw new Error("Project title, slug, state and summary are required.");
         if (Number(payload.progress_percent) < 0 || Number(payload.progress_percent) > 100) throw new Error("Progress must be between 0 and 100.");
-        if (published && (!payload.source_name || !payload.source_url || !payload.source_date || !payload.review_due || !["approved", "not_required"].includes(payload.permission_status))) {
+        if (published && (payload.status === "draft" || !payload.source_name || !String(payload.source_url || "").startsWith("https://") || !payload.source_date || !payload.review_due || payload.review_due < today() || !["approved", "not_required"].includes(payload.permission_status))) {
           throw new Error("To publish, add the source name, source URL, source date, review due date and approved/not-required permission status.");
         }
       } else if (section === "resources") {
@@ -177,7 +177,7 @@ export default function AdminContent() {
           ...(published ? { reviewed_by: email, reviewed_at: new Date().toISOString() } : {}),
         };
         if (!payload.title || !payload.resource_slug || !payload.category || !payload.summary) throw new Error("Resource title, slug, category and summary are required.");
-        if (published && (!payload.review_due || (!payload.file_url && !payload.external_url))) {
+        if (published && (!payload.source_name || !String(payload.source_url || "").startsWith("https://") || !payload.source_date || !payload.review_due || payload.review_due < today() || (!payload.file_url && !payload.external_url))) {
           throw new Error("To publish, add a review due date and either a file URL or external URL.");
         }
       } else {
@@ -194,9 +194,11 @@ export default function AdminContent() {
           ...(published ? { verified_by: email, verified_at: new Date().toISOString() } : {}),
         };
         if (!payload.title || !payload.event_slug || !payload.state || !payload.starts_at) throw new Error("Event title, slug, state and start time are required.");
+        if (new Date(String(payload.starts_at)).getTime() < Date.now() - 12 * 60 * 60 * 1000) throw new Error("The event start time is too far in the past to appear in the public directory.");
+        if (payload.ends_at && new Date(String(payload.ends_at)).getTime() < new Date(String(payload.starts_at)).getTime()) throw new Error("The event end time must be after its start time.");
         if (payload.capacity !== null && Number(payload.capacity) <= 0) throw new Error("Capacity must be greater than zero.");
         if (payload.capacity !== null && payload.spots_available !== null && Number(payload.spots_available) > Number(payload.capacity)) throw new Error("Available spots cannot exceed event capacity.");
-        if (published && (!payload.source_name || !payload.source_url || !payload.source_date || !payload.review_due)) {
+        if (published && (!payload.source_name || !String(payload.source_url || "").startsWith("https://") || !payload.source_date || !payload.review_due || payload.review_due < today())) {
           throw new Error("To publish, add the source name, source URL, source date and review due date.");
         }
       }
