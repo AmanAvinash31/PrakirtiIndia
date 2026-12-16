@@ -140,7 +140,7 @@ export default function MapAnalytics({ useData, useOpenAQ, setMeta }: Props) {
         <div className="ma-layer-tabs" role="group" aria-label="Environmental map layers">
           {LAYERS.map(item => {
             const Icon = item.icon;
-            return <button key={item.id} type="button" disabled={!item.available} aria-pressed={layer === item.id} className={layer === item.id ? "active" : ""} onClick={() => { setLayer(item.id); setMapMode(item.id === "modelled-air" ? "heat" : "points"); }} title={item.available ? item.sub : item.sub}>
+            return <button key={item.id} type="button" disabled={!item.available} aria-pressed={layer === item.id} className={layer === item.id ? "active" : ""} onClick={() => { setLayer(item.id); if (item.id === "water") setRange("all"); setMapMode(item.id === "modelled-air" ? "heat" : "points"); }} title={item.available ? item.sub : item.sub}>
               <Icon size={16}/><span><b>{item.label}</b><small>{item.sub}</small></span>{!item.available && <i>Later</i>}
             </button>;
           })}
@@ -172,7 +172,7 @@ export default function MapAnalytics({ useData, useOpenAQ, setMeta }: Props) {
             <p className="ma-coverage-note">{coverage}</p>
             {loading && <div className="ma-state"><span className="ma-spinner"/> Loading observations from Supabase…</div>}
             {error && <div className="ma-state ma-error"><AlertCircle size={15}/>{error}</div>}
-            {noData && <div className="ma-state"><AlertCircle size={15}/>{layer === "fire" ? "No satellite detections were returned for this time window. An empty feed is not proof of zero fire risk." : "No geolocated records are available for this layer and time window."}</div>}
+            {noData && <div className="ma-state"><AlertCircle size={15}/>{layer === "fire" ? "No satellite detections were returned for this time window. An empty feed is not proof of zero fire risk." : layer === "water" ? "No CPCB samples match this window. Choose All returned records to inspect the historical sampling data currently stored." : "No geolocated records are available for this layer and time window."}</div>}
             <div className="ma-inspector-action"><Link to="/insights/">Open data stories <ArrowRight size={14}/></Link></div>
           </aside>
         </div>
