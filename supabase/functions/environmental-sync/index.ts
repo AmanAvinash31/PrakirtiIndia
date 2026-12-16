@@ -412,9 +412,10 @@ function waterValue(value:string):{numeric:number|null;text:string|null} {
   return{numeric:null,text:v};
 }
 function waterUnit(header:string):string|null {
-  const m=header.match(/[\[(]([^\])]+)[\])]/);if(m)return m[1].trim();
-  const u=header.match(/(mg\s*\/?\s*l|ug\s*\/?\s*l|µg\s*\/?\s*l|ppm|ppb|ntu|mpn\s*\/?\s*100\s*ml|°\s*c|deg\s*c|cfu\s*\/?\s*ml)/i);
-  return u?.[1]?.replace(/\s+/g," ").trim()??null;
+  const m=header.match(/\\(([^)]+)\\)\\s*$/)??header.match(/\\[([^\\]]+)\\]\\s*$/);
+  if(m)return m[1].trim();
+  const u=header.match(/(mg\\s*\\/?\\s*l|ug\\s*\\/?\\s*l|µg\\s*\\/?\\s*l|ppm|ppb|ntu|mpn\\s*\\/?\\s*100\\s*ml|°\\s*c|deg\\s*c|cfu\\s*\\/?\\s*ml)/i);
+  return u?.[1]?.replace(/\\s+/g," ").trim()??null;
 }
 async function syncCpcbWaterQuality() {
   const source="cpcb_nwdp";
