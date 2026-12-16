@@ -14,6 +14,37 @@ export type Database = {
   }
   public: {
     Tables: {
+      water_quality_observations: {
+        Row: {
+          dataset_id: string; dataset_title: string; dataset_type: string; district: string | null;
+          id: number; ingested_at: string; latitude: number | null; longitude: number | null;
+          parameter_code: string; parameter_name: string; raw_record: Json; raw_value: string | null;
+          record_hash: string; resource_id: string; resource_name: string | null; sampled_at: string | null;
+          source_id: string; source_url: string | null; state: string | null; station_code: string | null;
+          station_name: string | null; unit: string | null; value_numeric: number | null; value_text: string | null;
+          waterbody_name: string | null;
+        };
+        Insert: {
+          dataset_id: string; dataset_title: string; dataset_type: string; district?: string | null;
+          id?: number; ingested_at?: string; latitude?: number | null; longitude?: number | null;
+          parameter_code: string; parameter_name: string; raw_record?: Json; raw_value?: string | null;
+          record_hash: string; resource_id: string; resource_name?: string | null; sampled_at?: string | null;
+          source_id?: string; source_url?: string | null; state?: string | null; station_code?: string | null;
+          station_name?: string | null; unit?: string | null; value_numeric?: number | null; value_text?: string | null;
+          waterbody_name?: string | null;
+        };
+        Update: {
+          dataset_id?: string; dataset_title?: string; dataset_type?: string; district?: string | null;
+          id?: number; ingested_at?: string; latitude?: number | null; longitude?: number | null;
+          parameter_code?: string; parameter_name?: string; raw_record?: Json; raw_value?: string | null;
+          record_hash?: string; resource_id?: string; resource_name?: string | null; sampled_at?: string | null;
+          source_id?: string; source_url?: string | null; state?: string | null; station_code?: string | null;
+          station_name?: string | null; unit?: string | null; value_numeric?: number | null; value_text?: string | null;
+          waterbody_name?: string | null;
+        };
+        Relationships: [];
+      }
+
       admin_users: {
         Row: {
           active: boolean
