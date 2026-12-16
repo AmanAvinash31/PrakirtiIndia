@@ -401,7 +401,7 @@ function waterHeader(value:string):string {
 }
 function waterDate(value:string):string|null {
   const v=value.trim(); if(!v)return null;
-  const m=v.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})$/);
+  const m=v.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})(?:\s+\d{1,2}:\d{2}(?::\d{2})?)?$/);
   if(m){const day=Number(m[1]),month=Number(m[2]),year=Number(m[3]);const d=new Date(Date.UTC(year,month-1,day));if(d.getUTCFullYear()===year&&d.getUTCMonth()===month-1&&d.getUTCDate()===day)return d.toISOString().slice(0,10);return null;}
   const d=new Date(v);return Number.isNaN(d.getTime())?null:d.toISOString().slice(0,10);
 }
@@ -467,23 +467,24 @@ async function syncCpcbWaterQuality() {
       const stationName=find([/station.*name/,/monitoring.*station/,/^station$/, /^location name$/, /^site name$/]);
       const stationCode=find([/station.*(id|code|no)/,/^station code$/, /^station id$/]);
       const waterbody=find([/river/,/water body/,/waterbody/,/^lake$/, /reservoir/]);
-      const dateIndex=find([/sampling date/,/sample date/,/date of collection/,/collection date/,/^date$/, /sampled on/]);
+      const dateIndex=find([/sampling date/,/sample date/,/date of collection/,/collection date/,/data acquisition time/,/^date$/, /sampled on/]);
       const stateIndex=find([/^state$/, /state name/]);const districtIndex=find([/^district$/, /district name/]);
       const latIndex=find([/^latitude$/, /^lat$/]);const lonIndex=find([/^longitude$/, /^long$/, /^lon$/]);
       const parameterIndex=find([/^parameter$/, /^parameter name$/, /^analyte$/, /^determinant$/]);
       const valueIndex=find([/^value$/, /^result$/, /^concentration$/, /^observed value$/]);
       const unitIndex=find([/^unit$/, /^units$/, /measurement unit/]);
-      const metadataColumn=(h:string)=>/(station|site|location|river|water body|waterbody|lake|reservoir|state|district|date|sample|latitude|longitude|^lat$|^lon$|^long$|serial|^s no$|record id|station code|station id|^id$|remark|comment|source|parameter name|^parameter$|^analyte$|^determinant$|^value$|^result$|concentration|^unit$|^units$|village|tehsil|block|basin)/.test(h);
+      const metadataColumn=(h:string)=>/(station|site|location|river|water body|waterbody|lake|reservoir|state|district|date|sample|latitude|longitude|^lat$|^lon$|^long$|serial|^slno$|^sl no$|^s no$|record id|station code|station id|^id$|remark|comment|source|agency|parameter name|^parameter$|^analyte$|^determinant$|^value$|^result$|concentration|^unit$|^units$|village|tehsil|block|basin|tributary|local river|subtributary|subsubtributary|lgd code|data acquisition time)/.test(h);
       const rows=parsed.slice(1);let measurementCount=0;
       for(const cells of rows){
         const raw:Record<string,string>={};headers.forEach((h:string,i:number)=>raw[h]=String(cells[i]??"").trim());
-        const station=stationName>=0?raw[headers[stationName]]:null;
-        const stationCodeValue=stationCode>=0?raw[headers[stationCode]]:null;
-        const waterbodyValue=waterbody>=0?raw[headers[waterbody]]:null;
+        const cleanField=(value:string|null|undefined)=>{const v=String(value??"").trim();return !v||v==="-"||/^(NA|N\/A|NULL)$/i.test(v)?null:v;};
+        const station=stationName>=0?cleanField(raw[headers[stationName]]):null;
+        const stationCodeValue=stationCode>=0?cleanField(raw[headers[stationCode]]):null;
+        const waterbodyValue=waterbody>=0?cleanField(raw[headers[waterbody]]):null;
         const sampled=dateIndex>=0?waterDate(raw[headers[dateIndex]]):null;
         const lat=latIndex>=0?Number(raw[headers[latIndex]]):NaN;const lon=lonIndex>=0?Number(raw[headers[lonIndex]]):NaN;
         const latitude=Number.isFinite(lat)&&lat>=-90&&lat<=90?lat:null;const longitude=Number.isFinite(lon)&&lon>=-180&&lon<=180?lon:null;
-        const state=stateIndex>=0?raw[headers[stateIndex]]:null;const district=districtIndex>=0?raw[headers[districtIndex]]:null;
+        const state=stateIndex>=0?cleanField(raw[headers[stateIndex]]):null;const district=districtIndex>=0?cleanField(raw[headers[districtIndex]]):null;
         const hash=await sha256(item.pkg.id+"|"+resource.id+"|"+JSON.stringify(raw));
         const candidates:{name:string;value:string;unit:string|null;code:string}[]=[];
         if(parameterIndex>=0&&valueIndex>=0){
