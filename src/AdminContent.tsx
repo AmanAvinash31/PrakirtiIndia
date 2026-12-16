@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { ArrowLeft, CheckCircle2, Clock3, FilePlus2, Leaf, LogOut, RefreshCw, ShieldCheck } from "lucide-react";
 import { supabase } from "./lib/supabase";
 import "./admin-content.css";
@@ -245,7 +246,7 @@ export default function AdminContent() {
   if (role === "none" || role === "viewer") return <main className="ac-page"><div className="ac-shell"><header className="ac-header"><div><div className="ac-kicker">PRAKIRTI BHARAT / CONTENT STUDIO</div><h1>Access is restricted.</h1><p>Your account does not have a content editing or approval role.</p></div><button className="ac-secondary" onClick={signOut}><LogOut size={15}/> Sign out</button></header></div></main>;
 
   return <main className="ac-page"><div className="ac-shell">
-    <header className="ac-header"><div><div className="ac-kicker">PRAKIRTI BHARAT / CONTENT STUDIO</div><h1>Publish with care.</h1><p>Draft, review and publish verified public content without bypassing database approvals.</p></div><div className="ac-account"><span><ShieldCheck size={15}/> {role.replaceAll("_", " ")}</span><small>{email}</small><button className="ac-secondary" onClick={signOut}><LogOut size={15}/> Sign out</button></div></header>
+    <header className="ac-header"><div><div className="ac-kicker">PRAKIRTI BHARAT / CONTENT STUDIO</div><h1>Publish with care.</h1><p>Draft, review and publish verified public content without bypassing database approvals.</p></div><div className="ac-account"><span><ShieldCheck size={15}/> {role.replaceAll("_", " ")}</span><small>{email}</small><Link className="ac-secondary" to="/admin/submissions/">Submissions inbox</Link><Link className="ac-secondary" to="/admin/data-sources/">Data operations</Link><button className="ac-secondary" onClick={signOut}><LogOut size={15}/> Sign out</button></div></header>
     <div className="ac-policy"><ShieldCheck size={18}/><p><b>Publication controls are enforced by Supabase.</b> Editors can save drafts. Legal approvers can approve projects and events only. Owner/admin roles can publish resources and manage all three directories. Public listings require their database verification and review fields.</p></div>
     <nav className="ac-tabs" aria-label="Content sections">{sections.map((item) => <button key={item.id} className={section === item.id ? "active" : ""} onClick={() => { setSection(item.id); setEditing(null); setForm(initialForm(item.id)); setMessage(""); setError(""); }}>{item.label}<span>{item.id === section ? rows.length : ""}</span></button>)}</nav>
     <section className="ac-workspace">
