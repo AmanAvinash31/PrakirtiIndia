@@ -138,17 +138,17 @@ export default function MapAnalytics({ useData, useOpenAQ, setMeta }: Props) {
       <section className="ma-workspace">
         <div className="ma-workspace-heading">
           <div><span>01 / EXPLORE THE ATLAS</span><h2>One map. <em>Multiple signals.</em></h2></div>
-          <label className="ma-range">Observation window
+          {layer === "land" ? <div className="ma-range ma-range-static"><span>Assessment period</span><b>ISFR 2023</b></div> : <label className="ma-range">Observation window
             <select value={range} onChange={e => setRange(e.target.value as Range)}>
               <option value="24h">Last 24 hours</option><option value="7d">Last 7 days</option><option value="30d">Last 30 days</option><option value="all">All returned records</option>
             </select>
-          </label>
+          </label>}
         </div>
 
         <div className="ma-layer-tabs" role="group" aria-label="Environmental map layers">
           {LAYERS.map(item => {
             const Icon = item.icon;
-            return <button key={item.id} type="button" disabled={!item.available} aria-pressed={layer === item.id} className={layer === item.id ? "active" : ""} onClick={() => { setLayer(item.id); if (item.id === "water") setRange("all"); setMapMode(item.id === "modelled-air" ? "heat" : "points"); }} title={item.available ? item.sub : item.sub}>
+            return <button key={item.id} type="button" disabled={!item.available} aria-pressed={layer === item.id} className={layer === item.id ? "active" : ""} onClick={() => { setLayer(item.id); if (item.id === "water" || item.id === "land") setRange("all"); setMapMode(item.id === "modelled-air" ? "heat" : "points"); }} title={item.available ? item.sub : item.sub}>
               <Icon size={16}/><span><b>{item.label}</b><small>{item.sub}</small></span>{!item.available && <i>Later</i>}
             </button>;
           })}
@@ -160,27 +160,39 @@ export default function MapAnalytics({ useData, useOpenAQ, setMeta }: Props) {
               {layer === "modelled-air" && <div className="ma-map-mode"><button type="button" className={mapMode === "heat" ? "active" : ""} aria-pressed={mapMode === "heat"} onClick={() => setMapMode("heat")}>Heatmap</button><button type="button" className={mapMode === "points" ? "active" : ""} aria-pressed={mapMode === "points"} onClick={() => setMapMode("points")}>Locations</button></div>}
             </div>
             <div className="ma-map-canvas">
-              <MapContainer center={[22.8, 79]} zoom={4} minZoom={3} maxZoom={11} scrollWheelZoom={true}>
+              {layer === "land" ? <div className="ma-forest-view">
+                <div className="ma-forest-view-head"><span>FOREST SURVEY OF INDIA / ISFR 2023</span><Link to="/land-forests/">Open full state assessment <ArrowUpRight size={13}/></Link></div>
+                <div className="ma-forest-kpis">
+                  <div><small>Forest cover</small><b>{fmtKm2(forestTotal?.forest_cover_2023_km2)} km²</b></div>
+                  <div><small>Tree cover</small><b>{fmtKm2(forestTotal?.tree_cover_2023_km2)} km²</b></div>
+                  <div><small>Forest + tree cover</small><b>{fmtKm2(forestTotal?.forest_tree_cover_2023_km2)} km²</b></div>
+                </div>
+                <div className="ma-forest-ranking-head"><b>STATE / UT FOREST COVER</b><span>Top 8 by area · km²</span></div>
+                <div className="ma-forest-ranking">{forestTop.map((row: Row, index: number) => <div className="ma-forest-rank" key={row.id ?? row.state_ut}>
+                  <span>{index + 1}</span><b>{row.state_ut}</b><div className="ma-forest-bar"><i style={{ width: Math.max(2, (Number(row.forest_cover_2023_km2) || 0) / forestMax * 100) + "%" }}/></div><small>{fmtKm2(row.forest_cover_2023_km2)}</small>
+                </div>)}</div>
+                <p className="ma-forest-source">36 state/UT records · India total shown above · assessment year 2023. This is a state-level statistical view, not a coordinate-level map.</p>
+              </div> : <MapContainer center={[22.8, 79]} zoom={4} minZoom={3} maxZoom={11} scrollWheelZoom={true}>
                 <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"/>
                 {layer === "modelled-air" && mapMode === "heat" ? <HeatLayer points={heatPoints}/> : rows.slice(0, 800).map((row, index) => <CircleMarker key={row.id ?? row.external_id ?? index} center={[Number(row.latitude), Number(row.longitude)]} radius={layer === "ground-air" ? 5 : 6} pathOptions={{ color: "#f7f5ed", weight: 1, fillColor: active.color, fillOpacity: .88 }}><Popup>{popup(row)}</Popup></CircleMarker>)}
-              </MapContainer>
-              <div className="ma-map-count"><MapPin size={13}/>{loading ? "Loading mapped records…" : error ? "This dataset could not be loaded" : rows.length.toLocaleString("en-IN") + " mappable records in the selected window"}</div>
-              <div className="ma-map-legend"><i style={{ background: active.color }}/>{active.label}</div>
+              </MapContainer>}
+              <div className="ma-map-count"><MapPin size={13}/>{loading ? "Loading mapped records…" : error ? "This dataset could not be loaded" : layer === "land" ? forestRows.length.toLocaleString("en-IN") + " state/UT assessments · no point coordinates" : rows.length.toLocaleString("en-IN") + " mappable records in the selected window"}</div>
+              <div className="ma-map-legend"><i style={{ background: active.color }}/>{layer === "land" ? "FSI state assessment · 2023" : active.label}</div>
             </div>
-            <div className="ma-map-foot"><span>© OpenStreetMap contributors</span><span>India-region filter · not state or district boundaries</span></div>
+            <div className="ma-map-foot"><span>{layer === "land" ? "Forest Survey of India · ISFR 2023" : "© OpenStreetMap contributors"}</span><span>{layer === "land" ? "State-level assessment · not geolocated points" : "India-region filter · not state or district boundaries"}</span></div>
           </div>
 
           <aside className="ma-inspector">
             <div className="ma-inspector-head"><span>02 / DATA INSPECTOR</span><Database size={16}/></div>
             <small className="ma-inspector-label">SELECTED LAYER</small><h3>{active.label}</h3>
-            <div className="ma-inspector-metric"><span>{layer === "modelled-air" ? "Latest modelled estimate" : layer === "ground-air" ? "Latest returned measurement" : layer === "weather" ? "Latest temperature" : layer === "events" ? "Latest event category" : layer === "biodiversity" ? "Latest occurrence" : layer === "water" ? "Latest reported parameter" : "Returned detections"}</span><b>{loading ? "…" : error ? "Unavailable" : latestValue}</b></div>
-            <div className="ma-inspector-meta"><span>Records in window</span><b>{loading ? "…" : error ? "—" : rows.length.toLocaleString("en-IN")}</b></div>
-            <div className="ma-inspector-meta"><span>Latest observation</span><b>{loading ? "…" : stamp(latest?.[dateField])}</b></div>
+            <div className="ma-inspector-metric"><span>{layer === "modelled-air" ? "Latest modelled estimate" : layer === "ground-air" ? "Latest returned measurement" : layer === "weather" ? "Latest temperature" : layer === "events" ? "Latest event category" : layer === "biodiversity" ? "Latest occurrence" : layer === "water" ? "Latest reported parameter" : layer === "land" ? "National forest + tree cover" : "Returned detections"}</span><b>{loading ? "…" : error ? "Unavailable" : latestValue}</b></div>
+            <div className="ma-inspector-meta"><span>{layer === "land" ? "State / UT records" : "Records in window"}</span><b>{loading ? "…" : error ? "—" : (layer === "land" ? forestRows.length : rows.length).toLocaleString("en-IN")}</b></div>
+            <div className="ma-inspector-meta"><span>{layer === "land" ? "Assessment period" : "Latest observation"}</span><b>{loading ? "…" : layer === "land" ? String(latest?.reference_period ?? "ISFR 2023") : stamp(latest?.[dateField])}</b></div>
             <div className="ma-inspector-meta"><span>Data provider</span><b>{active.sub}</b></div>
             <p className="ma-coverage-note">{coverage}</p>
             {loading && <div className="ma-state"><span className="ma-spinner"/> Loading observations from Supabase…</div>}
             {error && <div className="ma-state ma-error"><AlertCircle size={15}/>{error}</div>}
-            {noData && <div className="ma-state"><AlertCircle size={15}/>{layer === "fire" ? "No satellite detections were returned for this time window. An empty feed is not proof of zero fire risk." : layer === "water" ? "No CPCB samples match this window. Choose All returned records to inspect the historical sampling data currently stored." : "No geolocated records are available for this layer and time window."}</div>}
+            {noData && <div className="ma-state"><AlertCircle size={15}/>{layer === "fire" ? "No satellite detections were returned for this time window. An empty feed is not proof of zero fire risk." : layer === "water" ? "No CPCB samples match this window. Choose All returned records to inspect the historical sampling data currently stored." : layer === "land" ? "The Forest Survey of India state-level assessment is not available right now." : "No geolocated records are available for this layer and time window."}</div>}
             <div className="ma-inspector-action"><Link to="/insights/">Open data stories <ArrowRight size={14}/></Link></div>
           </aside>
         </div>
@@ -189,10 +201,10 @@ export default function MapAnalytics({ useData, useOpenAQ, setMeta }: Props) {
       <section className="ma-analytics">
         <div className="ma-analytics-heading"><div><span>03 / OBSERVATION ACTIVITY</span><h2>What entered the <em>data window.</em></h2></div><p>Record counts show data availability, not environmental severity. They are affected by provider coverage, sampling and the selected time window.</p></div>
         <div className="ma-activity-panel">
-          <div className="ma-activity-title"><div><b>{active.label}</b><small>Records by observation date · selected window</small></div><strong>{loading ? "…" : error ? "—" : rows.length.toLocaleString("en-IN")}</strong></div>
-          {loading ? <div className="ma-chart-empty">Loading observation activity…</div> : error ? <div className="ma-chart-empty">Activity chart unavailable because this dataset could not be read.</div> : dailyActivity.length ? <ResponsiveContainer width="100%" height={230}><BarChart data={dailyActivity} margin={{ top: 10, right: 12, left: 0, bottom: 4 }}><CartesianGrid stroke="#e4e9df" strokeDasharray="3 5" vertical={false}/><XAxis dataKey="day" tick={{ fontSize: 10, fill: "#718075" }} tickLine={false} axisLine={{ stroke: "#d9e1d7" }}/><YAxis allowDecimals={false} width={34} tick={{ fontSize: 10, fill: "#718075" }} tickLine={false} axisLine={false}/><Tooltip contentStyle={{ border: "1px solid #d9e1d7", borderRadius: 2, fontSize: 11 }} formatter={(value: any) => [value + " records", "Observations"]}/><Bar dataKey="records" fill="#4f805c" radius={[2, 2, 0, 0]}/></BarChart></ResponsiveContainer> : <div className="ma-chart-empty">No timestamped records in this time window.</div>}
+          <div className="ma-activity-title"><div><b>{active.label}</b><small>{layer === "land" ? "Forest cover by state/UT · km² · ISFR 2023" : "Records by observation date · selected window"}</small></div><strong>{loading ? "…" : error ? "—" : (layer === "land" ? forestRows.length : rows.length).toLocaleString("en-IN")}</strong></div>
+          {loading ? <div className="ma-chart-empty">Loading observation activity…</div> : error ? <div className="ma-chart-empty">Activity chart unavailable because this dataset could not be read.</div> : dailyActivity.length ? <ResponsiveContainer width="100%" height={230}><BarChart data={dailyActivity} margin={{ top: 10, right: 12, left: 0, bottom: 4 }}><CartesianGrid stroke="#e4e9df" strokeDasharray="3 5" vertical={false}/><XAxis dataKey="day" tick={{ fontSize: 10, fill: "#718075" }} tickLine={false} axisLine={{ stroke: "#d9e1d7" }}/><YAxis allowDecimals={false} width={34} tick={{ fontSize: 10, fill: "#718075" }} tickLine={false} axisLine={false}/><Tooltip contentStyle={{ border: "1px solid #d9e1d7", borderRadius: 2, fontSize: 11 }} formatter={(value: any) => [layer === "land" ? Number(value).toLocaleString("en-IN") + " km²" : value + " records", layer === "land" ? "Forest cover" : "Observations"]}/><Bar dataKey="records" fill="#4f805c" radius={[2, 2, 0, 0]}/></BarChart></ResponsiveContainer> : <div className="ma-chart-empty">No timestamped records in this time window.</div>}
         </div>
-        <div className="ma-integrity-note"><ShieldCheck size={17}/><p><b>Read the map carefully.</b> The map only plots records returned by the selected query. It does not imply uniform monitoring across India. Water and land/forest layers will remain unavailable until suitable, attributable datasets are connected.</p></div>
+        <div className="ma-integrity-note"><ShieldCheck size={17}/><p><b>Read the map carefully.</b> The map only plots records returned by the selected query. It does not imply uniform monitoring across India. Water layers use periodic manual CPCB samples; the land/forest layer uses FSI 2023 state/UT totals and is not a geolocated point map.</p></div>
       </section>
     </main>
   );
