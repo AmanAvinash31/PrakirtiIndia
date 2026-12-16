@@ -132,7 +132,7 @@ export default function MapAnalytics({ useData, useOpenAQ, setMeta }: Props) {
           <p>Explore where observations are being recorded, inspect the evidence behind each marker and understand what the available data can—and cannot—tell us.</p>
           <div className="ma-hero-links"><span><ShieldCheck size={14}/> Provenance before prediction</span><Link to="/insights/">Explore the evidence stories <ArrowUpRight size={14}/></Link></div>
         </div>
-        <div className="ma-hero-aside"><small>MAP COVERAGE</small><b>India region</b><span>68°E–98°E · 6°N–38°N</span><i/><p>Layers are limited to records with usable coordinates and the selected observation window.</p></div>
+        <div className="ma-hero-aside"><small>MAP COVERAGE</small><b>India region</b><span>68°E–98°E · 6°N–38°N</span><i/><p>{layer === "land" ? "Forest cover is shown as state/UT totals. Other observation layers use coordinates and the selected time window." : "Observation layers are limited to records with usable coordinates and the selected time window."}</p></div>
       </section>
 
       <section className="ma-workspace">
