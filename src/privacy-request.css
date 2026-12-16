@@ -3,7 +3,7 @@
 .prf-intro svg{flex:none;margin-top:1px}
 .prf-intro p{margin:0;font-size:11px;line-height:1.6}
 .prf-form>label:not(.prf-consent){display:grid;gap:6px;font-size:11px;font-weight:750;color:#4c5e50}
-.prf-form input[type=email],.prf-form select,.prf-form textarea{box-sizing:border-box;width:100%;border:1px solid #d9ded3;border-radius:7px;background:#fffefa;padding:10px 11px;color:#243b2d;font:400 13px inherit}
+.prf-form input[type=email],.prf-form select,.prf-form textarea{box-sizing:border-box;width:100%;border:1px solid #d9ded3;border-radius:7px;background:#fffefa;padding:10px 11px;color:#243b2d;font-family:inherit;font-size:13px;font-weight:400}
 .prf-form textarea{resize:vertical;line-height:1.5}
 .prf-form input:focus,.prf-form select:focus,.prf-form textarea:focus{outline:none;border-color:#6d9673;box-shadow:0 0 0 3px #e8efe5}
 .prf-counter{font-size:10px;color:#8a9588;margin-top:-10px}
