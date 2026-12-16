@@ -23,7 +23,7 @@ const LAYERS: { id: Layer; label: string; sub: string; color: string; icon: type
   { id: "events", label: "Natural events", sub: "NASA EONET / USGS", color: "#c18d4b", icon: AlertCircle, available: true },
   { id: "biodiversity", label: "Biodiversity", sub: "GBIF occurrence records", color: "#78a65d", icon: Leaf, available: true },
   { id: "fire", label: "Forest fire detections", sub: "NASA FIRMS · currently empty", color: "#c45f45", icon: Flame, available: true },
-  { id: "water", label: "Water monitoring", sub: "No connected dataset yet", color: "#4c9ac0", icon: Droplets, available: false },
+  { id: "water", label: "Water monitoring", sub: "CPCB manual observations", color: "#4c9ac0", icon: Droplets, available: true },
   { id: "land", label: "Land & forests", sub: "No connected dataset yet", color: "#83a65a", icon: Leaf, available: false }
 ];
 
@@ -50,6 +50,7 @@ export default function MapAnalytics({ useData, useOpenAQ, setMeta }: Props) {
   const events = useData("natural_events", "event_date", 500);
   const biodiversity = useData("biodiversity_observations", "observed_at", 500);
   const fires = useData("fire_detections", "detected_at", 500);
+  const water = useData("water_quality_observations", "sampled_at", 1500);
   const [layer, setLayer] = useState<Layer>("modelled-air");
   const [range, setRange] = useState<Range>("7d");
   const [mapMode, setMapMode] = useState<"heat" | "points">("heat");
@@ -69,12 +70,13 @@ export default function MapAnalytics({ useData, useOpenAQ, setMeta }: Props) {
   const eventRows = useMemo(() => events.data.filter((r: Row) => isIndia(r) && inRange(r, "event_date", range)), [events.data, range]);
   const biodiversityRows = useMemo(() => biodiversity.data.filter((r: Row) => isIndia(r) && inRange(r, "observed_at", range)), [biodiversity.data, range]);
   const fireRows = useMemo(() => fires.data.filter((r: Row) => isIndia(r) && inRange(r, "detected_at", range)), [fires.data, range]);
+  const waterRows = useMemo(() => water.data.filter((r: Row) => isIndia(r) && inRange(r, "sampled_at", range)), [water.data, range]);
 
   const active = LAYERS.find(item => item.id === layer)!;
-  const rows: Row[] = layer === "modelled-air" ? airRows : layer === "ground-air" ? groundRows : layer === "weather" ? weatherRows : layer === "events" ? eventRows : layer === "biodiversity" ? biodiversityRows : layer === "fire" ? fireRows : [];
-  const loading = layer === "modelled-air" ? air.loading : layer === "ground-air" ? ground.loading : layer === "weather" ? weather.loading : layer === "events" ? events.loading : layer === "biodiversity" ? biodiversity.loading : layer === "fire" ? fires.loading : false;
-  const error = layer === "modelled-air" ? air.error : layer === "ground-air" ? ground.error : layer === "weather" ? weather.error : layer === "events" ? events.error : layer === "biodiversity" ? biodiversity.error : layer === "fire" ? fires.error : "";
-  const dateField = layer === "events" ? "event_date" : layer === "fire" ? "detected_at" : "observed_at";
+  const rows: Row[] = layer === "modelled-air" ? airRows : layer === "ground-air" ? groundRows : layer === "weather" ? weatherRows : layer === "events" ? eventRows : layer === "biodiversity" ? biodiversityRows : layer === "fire" ? fireRows : layer === "water" ? waterRows : [];
+  const loading = layer === "modelled-air" ? air.loading : layer === "ground-air" ? ground.loading : layer === "weather" ? weather.loading : layer === "events" ? events.loading : layer === "biodiversity" ? biodiversity.loading : layer === "fire" ? fires.loading : layer === "water" ? water.loading : false;
+  const error = layer === "modelled-air" ? air.error : layer === "ground-air" ? ground.error : layer === "weather" ? weather.error : layer === "events" ? events.error : layer === "biodiversity" ? biodiversity.error : layer === "fire" ? fires.error : layer === "water" ? water.error : "";
+  const dateField = layer === "events" ? "event_date" : layer === "fire" ? "detected_at" : layer === "water" ? "sampled_at" : "observed_at";
   const heatPoints = useMemo(() => airRows.filter((r: Row) => Number.isFinite(Number(r.us_aqi))).map((r: Row) => [Number(r.latitude), Number(r.longitude), Math.max(.12, Math.min(1, Number(r.us_aqi) / 250))] as [number, number, number]), [airRows]);
   const dailyActivity = useMemo(() => {
     const counts = new Map<string, number>();
@@ -92,7 +94,7 @@ export default function MapAnalytics({ useData, useOpenAQ, setMeta }: Props) {
     : layer === "weather" ? latest?.temperature_c == null ? "—" : Number(latest.temperature_c).toFixed(1) + "°C"
     : layer === "events" ? latest?.category ?? "Event record"
     : layer === "biodiversity" ? latest?.common_name || latest?.scientific_name || "Occurrence record"
-    : layer === "fire" ? rows.length.toLocaleString("en-IN") + " detections" : "Not connected";
+    : layer === "fire" ? rows.length.toLocaleString("en-IN") + " detections" : layer === "water" ? latest ? String(latest.raw_value ?? "—") + " " + String(latest.unit ?? "") + " · " + String(latest.parameter_name ?? "measurement") : "No sample" : "Not connected";
   const coverage = layer === "modelled-air" ? "Modelled estimates from the latest bounded database query. Not ground-monitor readings."
     : layer === "ground-air" ? "One latest returned reading per mapped OpenAQ location. Coverage is limited to participating stations."
     : layer === "weather" ? "Stored weather snapshots from selected India locations; not a complete national weather grid."
@@ -108,6 +110,7 @@ export default function MapAnalytics({ useData, useOpenAQ, setMeta }: Props) {
     if (layer === "weather") return <><b>{row.location_name || "Weather location"}</b><br/>Temperature: {row.temperature_c ?? "—"} °C<br/>Humidity: {row.relative_humidity_pct ?? "—"}%<br/>{stamp(row.observed_at)}</>;
     if (layer === "events") return <><b>{row.title || "Natural event"}</b><br/>{row.category || "Event"}<br/>{row.description || ""}<br/>{stamp(row.event_date)}{row.source_url && <><br/><a href={row.source_url} target="_blank" rel="noreferrer">Source ↗</a></>}</>;
     if (layer === "biodiversity") return <><b>{row.common_name || row.scientific_name || "Biodiversity occurrence"}</b><br/>{row.scientific_name || ""}<br/>{row.locality || "Locality not supplied"}<br/>{stamp(row.observed_at)}{row.source_url && <><br/><a href={row.source_url} target="_blank" rel="noreferrer">GBIF record ↗</a></>}</>;
+    if (layer === "water") return <><b>{row.station_name || row.waterbody_name || "CPCB sampling station"}</b><br/>{row.parameter_name}: {row.raw_value ?? "Value not supplied"} {row.unit ?? ""}<br/>{[row.district,row.state].filter(Boolean).join(", ")}<br/>Sampled: {stamp(row.sampled_at)}<br/><small>CPCB manual sample · {row.dataset_type}</small>{row.source_url && <><br/><a href={row.source_url} target="_blank" rel="noreferrer">Source CSV ↗</a></>}</>;
     return <><b>Satellite fire detection</b><br/>Confidence: {row.confidence ?? "Not supplied"}<br/>Fire radiative power: {row.frp ?? "Not supplied"}<br/>Satellite: {row.satellite || "Not supplied"}<br/>{stamp(row.detected_at)}<br/><small>NASA FIRMS detection · not ground confirmation</small></>;
   }
 
@@ -161,7 +164,7 @@ export default function MapAnalytics({ useData, useOpenAQ, setMeta }: Props) {
           <aside className="ma-inspector">
             <div className="ma-inspector-head"><span>02 / DATA INSPECTOR</span><Database size={16}/></div>
             <small className="ma-inspector-label">SELECTED LAYER</small><h3>{active.label}</h3>
-            <div className="ma-inspector-metric"><span>{layer === "modelled-air" ? "Latest modelled estimate" : layer === "ground-air" ? "Latest returned measurement" : layer === "weather" ? "Latest temperature" : layer === "events" ? "Latest event category" : layer === "biodiversity" ? "Latest occurrence" : "Returned detections"}</span><b>{loading ? "…" : error ? "Unavailable" : latestValue}</b></div>
+            <div className="ma-inspector-metric"><span>{layer === "modelled-air" ? "Latest modelled estimate" : layer === "ground-air" ? "Latest returned measurement" : layer === "weather" ? "Latest temperature" : layer === "events" ? "Latest event category" : layer === "biodiversity" ? "Latest occurrence" : layer === "water" ? "Latest reported parameter" : "Returned detections"}</span><b>{loading ? "…" : error ? "Unavailable" : latestValue}</b></div>
             <div className="ma-inspector-meta"><span>Records in window</span><b>{loading ? "…" : error ? "—" : rows.length.toLocaleString("en-IN")}</b></div>
             <div className="ma-inspector-meta"><span>Latest observation</span><b>{loading ? "…" : stamp(latest?.[dateField])}</b></div>
             <div className="ma-inspector-meta"><span>Data provider</span><b>{active.sub}</b></div>
