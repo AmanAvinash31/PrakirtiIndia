@@ -1622,7 +1622,7 @@ export type Database = {
           p_key_hash: string
           p_limit: number
           p_route: string
-          p_window_seconds: number
+          p_window_start: string
         }
         Returns: boolean
       }
