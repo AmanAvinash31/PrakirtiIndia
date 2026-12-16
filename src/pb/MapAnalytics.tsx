@@ -153,13 +153,13 @@ export default function MapAnalytics({ useData, useOpenAQ, setMeta }: Props) {
             </div>
             <div className="ma-map-canvas">
               <MapContainer center={[22.8, 79]} zoom={4} minZoom={3} maxZoom={11} scrollWheelZoom={true}>
-                <TileLayer attribution='&copy; OpenStreetMap contributors &copy; CARTO' url="https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png"/>
+                <TileLayer attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"/>
                 {layer === "modelled-air" && mapMode === "heat" ? <HeatLayer points={heatPoints}/> : rows.slice(0, 800).map((row, index) => <CircleMarker key={row.id ?? row.external_id ?? index} center={[Number(row.latitude), Number(row.longitude)]} radius={layer === "ground-air" ? 5 : 6} pathOptions={{ color: "#f7f5ed", weight: 1, fillColor: active.color, fillOpacity: .88 }}><Popup>{popup(row)}</Popup></CircleMarker>)}
               </MapContainer>
               <div className="ma-map-count"><MapPin size={13}/>{loading ? "Loading mapped records…" : error ? "This dataset could not be loaded" : rows.length.toLocaleString("en-IN") + " mappable records in the selected window"}</div>
               <div className="ma-map-legend"><i style={{ background: active.color }}/>{active.label}</div>
             </div>
-            <div className="ma-map-foot"><span>© OpenStreetMap contributors · CARTO</span><span>India-region filter · not state or district boundaries</span></div>
+            <div className="ma-map-foot"><span>© OpenStreetMap contributors</span><span>India-region filter · not state or district boundaries</span></div>
           </div>
 
           <aside className="ma-inspector">
