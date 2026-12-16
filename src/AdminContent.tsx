@@ -87,26 +87,11 @@ export default function AdminContent() {
 
   useEffect(() => {
     let alive = true;
-    supabase.auth.getSession().then(async ({ data }) => {
-      if (!alive) return;
-      if (data.session) {
-        const { data: userData } = await supabase.auth.getUser();
-        const { data: userRole, error: roleError } = await supabase.rpc("current_user_role");
-        if (!alive) return;
-        setEmail(userData.user?.email || "");
-        setRole(userRole || "none");
-        if (roleError) setError("Unable to verify your administrator role.");
-        setSignedIn(true);
-      }
-      setSessionReady(true);
-    });
-    const { data: authListener } = supabase.auth.onAuthStateChange(() => {
-      if (alive) void checkSession();
-    });
-    return () => {
-      alive = false;
-      authListener.subscription.unsubscribe();
-    };
+    (async () => {
+      await checkSession();
+      if (alive) setSessionReady(true);
+    })();
+    return () => { alive = false; };
   }, [checkSession]);
 
   useEffect(() => {
