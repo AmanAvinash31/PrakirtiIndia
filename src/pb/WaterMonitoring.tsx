@@ -12,8 +12,8 @@ export default function WaterMonitoring({useData,setMeta}:Props){
  const feed=useData("water_quality_observations","sampled_at",2000);
  const [kind,setKind]=useState("all"),[state,setState]=useState("all"),[parameter,setParameter]=useState("all");
  const rows:Row[]=useMemo(()=>feed.data.filter((r:Row)=>kind==="all"||r.dataset_type===kind).filter((r:Row)=>state==="all"||r.state===state).sort((a:Row,b:Row)=>Date.parse(b.sampled_at||"")-Date.parse(a.sampled_at||"")),[feed.data,kind,state]);
- const parameters=useMemo(()=>[...new Set(rows.map(r=>String(r.parameter_name||"")).filter(Boolean))].sort(),[rows]);
- const states=useMemo(()=>[...new Set(feed.data.map((r:Row)=>String(r.state||"")).filter(Boolean))].sort(),[feed.data]);
+ const parameters=useMemo<string[]>(()=>Array.from(new Set<string>(rows.map((r:Row)=>String(r.parameter_name||"")).filter((v:string)=>v.length>0))).sort(),[rows]);
+ const states=useMemo<string[]>(()=>Array.from(new Set<string>((feed.data as Row[]).map((r:Row)=>String(r.state||"")).filter((v:string)=>v.length>0))).sort(),[feed.data]);
  const selected=parameter==="all"?(parameters.find(p=>/dissolved oxygen/i.test(p))||parameters.find(p=>/^ph$/i.test(p))||parameters[0]||""):parameter;
  const chartRows=useMemo(()=>rows.filter(r=>r.parameter_name===selected&&r.value_numeric!==null&&r.value_numeric!==undefined&&Number.isFinite(Number(r.value_numeric))).slice(0,80).reverse().map((r,i)=>({date:dateText(r.sampled_at),value:Number(r.value_numeric),station:r.station_name||r.waterbody_name||"Sampling station",unit:r.unit||""})),[rows,selected]);
  const sampleCount=new Set(rows.map(r=>r.record_hash)).size;
