@@ -466,7 +466,7 @@ async function syncCpcbWaterQuality() {
       const find=(patterns:RegExp[])=>norm.findIndex((h:string)=>patterns.some(p=>p.test(h)));
       const stationName=find([/station.*name/,/monitoring.*station/,/^station$/, /^location name$/, /^site name$/]);
       const stationCode=find([/station.*(id|code|no)/,/^station code$/, /^station id$/]);
-      const waterbody=find([/river/,/water body/,/waterbody/,/^lake$/, /reservoir/]);
+      const waterbody=find([/^river$/, /water body/, /waterbody/, /^lake$/, /reservoir/, /river/]);\n      const localRiverIndex=find([/local river/]);
       const dateIndex=find([/sampling date/,/sample date/,/date of collection/,/collection date/,/data acquisition time/,/^date$/, /sampled on/]);
       const stateIndex=find([/^state$/, /state name/]);const districtIndex=find([/^district$/, /district name/]);
       const latIndex=find([/^latitude$/, /^lat$/]);const lonIndex=find([/^longitude$/, /^long$/, /^lon$/]);
@@ -480,7 +480,7 @@ async function syncCpcbWaterQuality() {
         const cleanField=(value:string|null|undefined)=>{const v=String(value??"").trim();return !v||v==="-"||/^(NA|N\/A|NULL)$/i.test(v)?null:v;};
         const station=stationName>=0?cleanField(raw[headers[stationName]]):null;
         const stationCodeValue=stationCode>=0?cleanField(raw[headers[stationCode]]):null;
-        const waterbodyValue=waterbody>=0?cleanField(raw[headers[waterbody]]):null;
+        const waterbodyValue=localRiverIndex>=0?cleanField(raw[headers[localRiverIndex]]):(waterbody>=0?cleanField(raw[headers[waterbody]]):null);
         const sampled=dateIndex>=0?waterDate(raw[headers[dateIndex]]):null;
         const lat=latIndex>=0?Number(raw[headers[latIndex]]):NaN;const lon=lonIndex>=0?Number(raw[headers[lonIndex]]):NaN;
         const latitude=Number.isFinite(lat)&&lat>=-90&&lat<=90?lat:null;const longitude=Number.isFinite(lon)&&lon>=-180&&lon<=180?lon:null;
