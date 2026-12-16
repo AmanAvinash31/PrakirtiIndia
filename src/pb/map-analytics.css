@@ -93,3 +93,25 @@
 @media(max-width:430px){.ma-map-topline{padding:0 10px}.ma-map-topline span{display:none}.ma-map-canvas{height:410px}.ma-map-count,.ma-map-legend{font-size:8px;padding:7px}.ma-map-legend{bottom:53px;left:14px;right:auto}.ma-layer-tabs button i{display:none}.ma-activity-panel{padding:15px 12px}}
 @media(prefers-reduced-motion:reduce){.ma-spinner{animation:none}.ma-layer-tabs button{transition:none}}
 .map-analytics-page button:focus-visible,.map-analytics-page a:focus-visible,.map-analytics-page select:focus-visible{outline:3px solid #f0a64b;outline-offset:3px}
+
+.ma-range-static{display:grid;gap:7px;font-size:10px;letter-spacing:.04em;color:#68766b;min-width:190px}
+.ma-range-static b{display:block;border:1px solid #d6dfd3;background:#fffdf7;color:#315b3d;padding:10px 12px;border-radius:2px;font:600 12px system-ui,sans-serif;min-height:18px}
+.ma-forest-view{height:100%;box-sizing:border-box;overflow:auto;padding:24px;background:linear-gradient(145deg,#173b2c,#102c24);color:#edf3e8;display:flex;flex-direction:column;gap:19px}
+.ma-forest-view-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.ma-forest-view-head>span,.ma-forest-ranking-head>b{font-size:9px;letter-spacing:.15em;font-weight:800;color:#b9d0ae}
+.ma-forest-view-head a{display:inline-flex;align-items:center;gap:6px;color:#d3e9a9;font-size:10px;text-decoration:none;border-bottom:1px solid rgba(211,233,169,.45);padding-bottom:4px}
+.ma-forest-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.ma-forest-kpis>div{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);padding:13px 12px;min-width:0}
+.ma-forest-kpis small{display:block;color:#b9cbb8;font-size:9px;margin-bottom:7px}
+.ma-forest-kpis b{display:block;color:#f0f5e9;font:500 17px/1.2 Georgia,serif;overflow-wrap:anywhere}
+.ma-forest-ranking-head{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid rgba(255,255,255,.16);padding-bottom:9px}
+.ma-forest-ranking-head span{font-size:9px;color:#b9cbb8}
+.ma-forest-ranking{display:grid;gap:9px}
+.ma-forest-rank{display:grid;grid-template-columns:20px minmax(90px,1.1fr) minmax(70px,1fr) 74px;align-items:center;gap:9px}
+.ma-forest-rank>span{font-size:9px;color:#a9c29f}
+.ma-forest-rank>b{font-size:10px;color:#edf3e8;font-weight:600}
+.ma-forest-bar{height:7px;background:rgba(255,255,255,.12);border-radius:10px;overflow:hidden}
+.ma-forest-bar i{display:block;height:100%;background:#a6c98d;border-radius:10px}
+.ma-forest-rank>small{font-size:9px;color:#c4d6bd;text-align:right}
+.ma-forest-source{font-size:9px;line-height:1.55;color:#a9bca9;margin:0;border-top:1px solid rgba(255,255,255,.14);padding-top:12px}
+@media(max-width:760px){.ma-range-static{width:100%}.ma-forest-view{padding:16px;gap:15px}.ma-forest-kpis{grid-template-columns:1fr}.ma-forest-kpis>div{padding:10px 12px}.ma-forest-kpis b{font-size:15px}.ma-forest-rank{grid-template-columns:16px minmax(75px,1fr) minmax(55px,.8fr) 62px;gap:6px}.ma-forest-rank>b{font-size:9px}.ma-forest-rank>small{font-size:8px}}
