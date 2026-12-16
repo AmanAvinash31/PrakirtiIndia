@@ -101,6 +101,7 @@ export default function MapAnalytics({ useData, useOpenAQ, setMeta }: Props) {
     : layer === "events" ? "Geolocated natural-event records inside the India-region bounding box."
     : layer === "biodiversity" ? "GBIF occurrence records with coordinates; not a census of species or populations."
     : layer === "fire" ? "Satellite detections are not independently confirmed ground fires."
+    : layer === "water" ? "CPCB manual surface-water samples from NWDP. Sampling is periodic, not real-time; only georeferenced returned rows are mapped."
     : "This dataset is not connected yet.";
   const noData = !loading && !error && rows.length === 0;
 
