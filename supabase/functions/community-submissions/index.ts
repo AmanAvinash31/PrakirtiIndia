@@ -93,7 +93,9 @@ Deno.serve(async (req: Request) => {
 
   let payload: Record<string, unknown>;
   try {
-    payload = await req.json();
+    const rawBody = await req.text();
+    if (rawBody.length > 20_000) return fail("Request is too large.", 413, origin);
+    payload = JSON.parse(rawBody);
     if (!payload || typeof payload !== "object" || Array.isArray(payload)) throw new Error("Invalid body");
   } catch {
     return fail("Please check the form and try again.", 400, origin);
@@ -166,11 +168,12 @@ Deno.serve(async (req: Request) => {
     if (route === "report") {
       const category = cleanText(payload.category, 40);
       const location_text = cleanText(payload.location_text, 160);
-      const description = cleanText(payload.description, 700);
+      const rawDescription = typeof payload.description === "string" ? payload.description.trim() : "";
+      const description = cleanText(rawDescription, 700);
       const reporter_email = payload.reporter_email ? validEmail(payload.reporter_email) : null;
       const photo_path = payload.photo_path ? cleanText(payload.photo_path, 180) : null;
       if (!categoriesAllowed.has(category) || location_text.length < 3 ||
-          description.length < 20 || description.length > 700 ||
+          description.length < 20 || rawDescription.length > 700 ||
           (payload.reporter_email && !reporter_email) || payload.consent_to_forward !== true) {
         return fail("Please check the issue details, description (20–700 characters), email and consent.", 422, origin);
       }
@@ -183,6 +186,14 @@ Deno.serve(async (req: Request) => {
             !["image/jpeg", "image/png", "image/webp"].includes(photo.type)) {
           return fail("The uploaded photo is missing or invalid. Please upload it again.", 422, origin);
         }
+        const bytes = new Uint8Array(await photo.arrayBuffer());
+        const isJpeg = bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff;
+        const isPng = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a].every((v, i) => bytes[i] === v);
+        const isWebp = String.fromCharCode(...bytes.slice(0, 4)) === "RIFF" &&
+          String.fromCharCode(...bytes.slice(8, 12)) === "WEBP";
+        const matchesMime = (photo.type === "image/jpeg" && isJpeg) ||
+          (photo.type === "image/png" && isPng) || (photo.type === "image/webp" && isWebp);
+        if (!matchesMime) return fail("The uploaded file is not a valid image. Please upload it again.", 422, origin);
       }
       const { data, error } = await admin.from("environment_reports").insert({
         category, location_text, description, reporter_email,
@@ -201,7 +212,7 @@ Deno.serve(async (req: Request) => {
       const { data, error } = await admin.from("environment_reports")
         .select("status,updated_at")
         .eq("public_reference", reference)
-        .ilike("reporter_email", email)
+        .eq("reporter_email", email)
         .maybeSingle();
       if (error) throw error;
       if (!data) return fail("We could not find a report matching those details.", 404, origin);
