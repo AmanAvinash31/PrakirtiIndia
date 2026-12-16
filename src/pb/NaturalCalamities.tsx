@@ -26,7 +26,6 @@ export default function NaturalCalamities({useData,setMeta}:Props){
  const magnitudes=rows.map(r=>magnitude(r.title)).filter((v):v is number=>v!==null);
  const strongest=magnitudes.length?Math.max(...magnitudes):null;
  const sourceStats=useMemo(()=>Object.entries(rows.reduce((acc:Record<string,number>,r:Row)=>{const key=String(r.source_id||"Unknown provider");acc[key]=(acc[key]||0)+1;return acc;},{})).sort((a,b)=>b[1]-a[1]),[rows]);
- const sourceNames=sourceStats.map(([name])=>name);
  const eonetCount=rows.filter(r=>r.source_id==="nasa_eonet").length;
  const usgsCount=rows.filter(r=>r.source_id==="usgs_earthquakes").length;
  return <main id="main-content" className="calamity-page">
