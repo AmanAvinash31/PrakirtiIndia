@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Activity, ArrowUpRight, Clock3, Database, Flame, Leaf, RefreshCw, ShieldCheck, Wind, CloudSun, Globe2, AlertCircle } from "lucide-react";
+import { Activity, ArrowUpRight, Clock3, Database, Flame, Leaf, RefreshCw, ShieldCheck, Wind, CloudSun, Globe2, AlertCircle, Droplets } from "lucide-react";
 import { supabase } from "../lib/supabase";
 
 type Row = Record<string, any>;
@@ -13,7 +13,8 @@ const SOURCE_CONFIG = [
   { id: "nasa_firms", title: "Satellite fire detections", provider: "NASA FIRMS", description: "Near-real-time satellite thermal detections. A detection is not independent ground confirmation.", icon: Flame, table: "fire_detections", field: "detected_at" },
   { id: "nasa_eonet", title: "Natural events", provider: "NASA EONET", description: "Open natural-event records and their latest reported geometries.", icon: Globe2, table: "natural_events", field: "event_date" },
   { id: "usgs_earthquakes", title: "Earthquake feed", provider: "USGS", description: "Earthquake events from the USGS weekly GeoJSON feed, filtered to the India region.", icon: Activity, table: "natural_events", field: "event_date" },
-  { id: "gbif", title: "Biodiversity occurrences", provider: "GBIF", description: "Georeferenced occurrence records. These are observations, not a census of species or populations.", icon: Leaf, table: "biodiversity_observations", field: "observed_at" }
+  { id: "gbif", title: "Biodiversity occurrences", provider: "GBIF", description: "Georeferenced occurrence records. These are observations, not a census of species or populations.", icon: Leaf, table: "biodiversity_observations", field: "observed_at" },
+  { id: "cpcb_nwdp", title: "Surface water quality", provider: "CPCB · NWDP", description: "Manual surface-water observations published through the National Water Data Portal. Physical and biological datasets are described as monthly; chemical datasets as annual.", icon: Droplets, table: "water_quality_observations", field: "sampled_at" }
 ] as const;
 
 function formatDate(value?: string | null) {
@@ -128,7 +129,7 @@ export default function LiveFeeds({ setMeta }: { setMeta: () => void }) {
       </section>
 
       <section className="lf-overview">
-        <div className="lf-section-head"><div><span>01 / CONNECTED PROVIDERS</span><h2>Six feeds. <em>Different kinds of evidence.</em></h2></div><button type="button" onClick={() => void load()} disabled={refreshing}><RefreshCw size={14} className={refreshing ? "lf-spin" : ""}/>{refreshing ? "Checking…" : "Refresh status"}</button></div>
+        <div className="lf-section-head"><div><span>01 / CONNECTED PROVIDERS</span><h2>Seven feeds. <em>Different kinds of evidence.</em></h2></div><button type="button" onClick={() => void load()} disabled={refreshing}><RefreshCw size={14} className={refreshing ? "lf-spin" : ""}/>{refreshing ? "Checking…" : "Refresh status"}</button></div>
         <p className="lf-intro">This page reads the existing Supabase registry and stored datasets. Refreshing this view checks the database again; it does <b>not</b> trigger an upstream provider download.</p>
         {error && <div className="lf-error"><AlertCircle size={16}/>{error}</div>}
         {loading ? <div className="lf-state">Reading source registry and stored observations…</div> : <div className="lf-grid">
