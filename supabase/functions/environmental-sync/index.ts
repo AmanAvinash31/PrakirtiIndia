@@ -466,7 +466,8 @@ async function syncCpcbWaterQuality() {
       const find=(patterns:RegExp[])=>norm.findIndex((h:string)=>patterns.some(p=>p.test(h)));
       const stationName=find([/station.*name/,/monitoring.*station/,/^station$/, /^location name$/, /^site name$/]);
       const stationCode=find([/station.*(id|code|no)/,/^station code$/, /^station id$/]);
-      const waterbody=find([/^river$/, /water body/, /waterbody/, /^lake$/, /reservoir/, /river/]);\n      const localRiverIndex=find([/local river/]);
+      const waterbody=find([/^river$/, /water body/, /waterbody/, /^lake$/, /reservoir/, /river/]);
+      const localRiverIndex=find([/local river/]);
       const dateIndex=find([/sampling date/,/sample date/,/date of collection/,/collection date/,/data acquisition time/,/^date$/, /sampled on/]);
       const stateIndex=find([/^state$/, /state name/]);const districtIndex=find([/^district$/, /district name/]);
       const latIndex=find([/^latitude$/, /^lat$/]);const lonIndex=find([/^longitude$/, /^long$/, /^lon$/]);
