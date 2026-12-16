@@ -52,8 +52,8 @@ async function latestRow(table: string, field: string, sourceId?: string) {
 async function readStats(config: typeof SOURCE_CONFIG[number]): Promise<Stat> {
   try {
     const [count, latest] = await Promise.all([
-      countRows(config.table, config.id === "nasa_eonet" || config.id === "usgs_earthquakes" ? config.id : config.id),
-      latestRow(config.table, config.field, config.id === "nasa_eonet" || config.id === "usgs_earthquakes" ? config.id : config.id)
+      countRows(config.table, config.id === "openaq" ? undefined : config.id),
+      latestRow(config.table, config.field, config.id === "openaq" ? undefined : config.id)
     ]);
     let total = count;
     let newest = latest as string | null;
