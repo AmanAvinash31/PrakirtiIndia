@@ -4,12 +4,13 @@ import { Link } from "react-router-dom";
 import { supabase } from "./lib/supabase";
 import "./admin-submissions.css";
 
-type Tab = "reports" | "volunteers" | "pledges";
+type Tab = "reports" | "volunteers" | "pledges" | "privacy";
 type Row = Record<string, any>;
 const tabs: { id: Tab; label: string; icon: React.ComponentType<any> }[] = [
   { id: "reports", label: "Issue reports", icon: FileText },
   { id: "volunteers", label: "Volunteer interest", icon: Users },
   { id: "pledges", label: "30-day pledges", icon: Leaf },
+  { id: "privacy", label: "Privacy requests", icon: ShieldCheck },
 ];
 const statuses = ["new", "reviewing", "approved", "forwarded", "closed", "rejected"];
 const fmt = (value?: string | null) => value ? new Date(value).toLocaleString("en-IN", { dateStyle: "medium", timeStyle: "short" }) : "—";
@@ -51,7 +52,7 @@ export default function AdminSubmissions() {
 
   const load = useCallback(async (target: Tab) => {
     setLoading(true); setError(""); setMessage("");
-    const table = target === "reports" ? "environment_reports" : target === "volunteers" ? "volunteer_registrations" : "pledges";
+    const table = target === "reports" ? "environment_reports" : target === "volunteers" ? "volunteer_registrations" : target === "privacy" ? "privacy_requests" : "pledges";
     const { data, error: queryError } = await (supabase as any).from(table).select("*").order("created_at", { ascending: false }).limit(100);
     if (queryError) { setRows([]); setError(queryError.message || "Unable to load submissions."); }
     else setRows((data || []) as Row[]);
@@ -71,7 +72,7 @@ export default function AdminSubmissions() {
   const updateStatus = async (row: Row, nextStatus: string) => {
     if (!statuses.includes(nextStatus) || tab === "pledges") return;
     setBusyId(row.id); setError(""); setMessage("");
-    const table = tab === "reports" ? "environment_reports" : "volunteer_registrations";
+    const table = tab === "reports" ? "environment_reports" : tab === "privacy" ? "privacy_requests" : "volunteer_registrations";
     const { data, error: updateError } = await (supabase as any).from(table)
       .update({ status: nextStatus }).eq("id", row.id).select("id,status,updated_at").single();
     if (updateError) setError(updateError.message || "Status could not be updated.");
@@ -126,6 +127,11 @@ export default function AdminSubmissions() {
         {tab === "volunteers" && <>
           <div className="as-card-heading"><div><span>VOLUNTEER INTEREST</span><h2>{row.full_name}</h2></div><p>{[row.city,row.state].filter(Boolean).join(", ")}</p></div>
           <div className="as-details"><span>Email: <b>{row.email}</b></span><span>Mobile: <b>{row.mobile}</b></span><span>Interest: <b>{row.interest || "Not specified"}</b></span><span>Age confirmed: <b>{row.age_confirmed ? "Yes" : "No"}</b></span></div>
+        </>}
+        {tab === "privacy" && <>
+          <div className="as-card-heading"><div><span>PERSONAL DATA REQUEST</span><h2>{row.request_type === "access" ? "Access request" : row.request_type === "correction" ? "Correction request" : "Deletion request"}</h2></div><p>{row.requester_email}</p></div>
+          <p className="as-description">{row.details}</p>
+          <div className="as-details"><span>Consent recorded: <b>{row.consent ? "Yes" : "No"}</b></span><span>Reference: <b>{row.public_reference}</b></span></div>
         </>}
         {tab === "pledges" && <>
           <div className="as-card-heading"><div><span>30-DAY HABIT PLEDGE</span><h2>{row.email}</h2></div><p>{row.language === "hi" ? "Hindi" : "English"}</p></div>
