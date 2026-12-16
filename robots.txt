@@ -1,5 +1,5 @@
 User-agent: *
-Allow: /
-Disallow: /admin/
+Allow: /PrakritiIndia/
+Disallow: /PrakritiIndia/admin/
 
-Sitemap: https://prakirtibharat.org/sitemap.xml
+Sitemap: https://amanavinash31.github.io/PrakritiIndia/sitemap.xml
