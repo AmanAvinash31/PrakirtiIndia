@@ -461,7 +461,7 @@ async function syncCpcbWaterQuality() {
       const csvText=(await response.text()).replace(/^\uFEFF/,"");
       if(csvText.length>12_000_000)throw new Error("CPCB resource exceeds the 12 MB safety limit: "+String(resource.name??resource.id));
       if(!csvText.trim()||/^(<(!doctype|html)|\{)/i.test(csvText.trim()))throw new Error("CPCB resource did not return a readable CSV: "+String(resource.name??resource.id));
-      const parsed=parseCsvRows(csvText);if(parsed.length<2)throw new Error("CPCB CSV has no data rows: "+String(resource.name??resource.id));
+      const parsed=parseCsvRows(csvText);if(parsed.length<2){resourceStats.push({dataset:item.kind,resource:String(resource.name??resource.id),rows:0,measurements:0,status:"empty_resource"});continue;}
       const headers=parsed[0].map((h:string)=>h.trim());const norm=headers.map(waterHeader);
       const find=(patterns:RegExp[])=>norm.findIndex((h:string)=>patterns.some(p=>p.test(h)));
       const stationName=find([/station.*name/,/monitoring.*station/,/^station$/, /^location name$/, /^site name$/]);
