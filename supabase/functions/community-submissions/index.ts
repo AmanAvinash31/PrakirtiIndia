@@ -105,7 +105,7 @@ Deno.serve(async (req: Request) => {
   const forwarded = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
   const ip = forwarded || req.headers.get("x-real-ip") || "unknown-client";
   const limits: Record<string, number> = {
-    volunteer: 3, pledge: 3, report: 5, "report-upload-url": 5, "report-status": 10,
+    volunteer: 3, pledge: 3, "privacy-request": 3, report: 5, "report-upload-url": 5, "report-status": 10,
   };
   if (!limits[route]) return fail("Unknown submission action.", 404, origin);
 
@@ -148,6 +148,22 @@ Deno.serve(async (req: Request) => {
       });
       if (error) throw error;
       return json({ ok: true }, 201, origin);
+    }
+
+    if (route === "privacy-request") {
+      const requester_email = validEmail(payload.email);
+      const request_type = cleanText(payload.request_type, 20);
+      const rawDetails = typeof payload.details === "string" ? payload.details.trim() : "";
+      const details = cleanText(rawDetails, 1000);
+      if (!requester_email || !["access", "correction", "deletion"].includes(request_type) ||
+          rawDetails.length < 20 || rawDetails.length > 1000 || payload.consent !== true) {
+        return fail("Enter a valid email, choose a request type, provide 20–1,000 characters of context and confirm consent.", 422, origin);
+      }
+      const { data, error } = await admin.from("privacy_requests").insert({
+        requester_email, request_type, details, consent: true, ip_hash: await hmac(ip),
+      }).select("public_reference").single();
+      if (error) throw error;
+      return json({ ok: true, reference: data.public_reference }, 201, origin);
     }
 
     if (route === "report-upload-url") {
