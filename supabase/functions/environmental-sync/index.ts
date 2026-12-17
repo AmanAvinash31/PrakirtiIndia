@@ -43,16 +43,21 @@ async function logStart(source_id: string) {
   if(!r.ok) throw new Error("Unable to create sync log: "+await r.text());
   return (await r.json())[0].id as number;
 }
-async function logFinish(id:number,source_id:string,status:string,fetched:number,inserted:number,error?:string,metadata?:Record<string,unknown>) {
+async function logFinish(id:number,source_id:string,status:string,fetched:number,upsertSubmitted:number,error?:string,metadata?:Record<string,unknown>) {
   const completed=new Date(); const completedAt=completed.toISOString();
-  const logUpdate:Record<string,unknown>={completed_at:completedAt,status,records_fetched:fetched,records_inserted:inserted,error_message:error??null};
-  if(metadata) logUpdate.metadata=metadata;
-  await db(`data_sync_logs?id=eq.${id}`,{method:"PATCH",body:JSON.stringify(logUpdate)});
+  const runMetadata:Record<string,unknown>={...(metadata??{}),write_accounting:{metric:"rows_submitted_to_upsert",note:"The PostgREST merge-duplicates upsert path does not distinguish inserted rows from updated rows.",rows_submitted:upsertSubmitted}};
+  const logUpdate:Record<string,unknown>={completed_at:completedAt,status,records_fetched:fetched,records_inserted:upsertSubmitted,error_message:error??null,metadata:runMetadata};
+  const logResponse=await db(`data_sync_logs?id=eq.${id}`,{method:"PATCH",headers:{"Prefer":"return=minimal"},body:JSON.stringify(logUpdate)});
+  if(!logResponse.ok) throw new Error("Unable to finish ingestion run log ("+logResponse.status+"): "+(await logResponse.text()).slice(0,400));
   const sr=await db(`data_sources?select=sync_frequency_minutes,consecutive_failures&id=eq.${source_id}`);
-  const source=(await sr.json())[0]??{}; const frequency=Number(source.sync_frequency_minutes)||180; const ok=status==="success";
+  if(!sr.ok) throw new Error("Unable to read source state while finishing run: "+(await sr.text()).slice(0,400));
+  const sourceRows=await sr.json(); const source=sourceRows[0];
+  if(!source) throw new Error("Source registry entry disappeared while finishing run: "+source_id);
+  const frequency=Number(source.sync_frequency_minutes)||180; const ok=status==="success";
   const update:Record<string,unknown>={last_synced_at:completedAt,last_status:status,last_error:error??null,next_sync_at:new Date(completed.getTime()+frequency*60000).toISOString(),consecutive_failures:ok?0:(Number(source.consecutive_failures)||0)+1,updated_at:completedAt};
   if(ok) update.last_success_at=completedAt;
-  await db(`data_sources?id=eq.${source_id}`,{method:"PATCH",body:JSON.stringify(update)});
+  const sourceResponse=await db(`data_sources?id=eq.${source_id}`,{method:"PATCH",headers:{"Prefer":"return=minimal"},body:JSON.stringify(update)});
+  if(!sourceResponse.ok) throw new Error("Unable to update source registry after run ("+sourceResponse.status+"): "+(await sourceResponse.text()).slice(0,400));
 }
 async function registerSource(id:string,name:string,url:string,category:string) {
   const r=await db("data_sources?on_conflict=id",{method:"POST",headers:{"Prefer":"resolution=merge-duplicates,return=minimal"},body:JSON.stringify({id,name,provider_url:url,category})});

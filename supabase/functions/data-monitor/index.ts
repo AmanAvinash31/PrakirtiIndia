@@ -13,7 +13,7 @@ Deno.serve(async(req:Request)=>{
  const admins=await adminRes.json();const admin=admins[0];if(!admin||!["owner","admin","editor","legal_approver","finance_approver","viewer"].includes(admin.role))return json({error:"This account is not authorised to view data operations"},403);
  const [sourcesRes,logsRes]=await Promise.all([
   db("data_sources?select=id,name,provider_url,category,enabled,sync_frequency_minutes,last_synced_at,last_success_at,next_sync_at,last_status,last_error,consecutive_failures&order=category.asc,name.asc"),
-  db("data_sync_logs?select=id,source_id,started_at,completed_at,status,records_fetched,records_inserted,error_message&order=started_at.desc&limit=50")
+  db("data_sync_logs?select=id,source_id,started_at,completed_at,status,records_fetched,records_inserted,error_message,metadata&order=started_at.desc&limit=50")
  ]);
  if(!sourcesRes.ok||!logsRes.ok)return json({error:"Unable to retrieve monitoring records"},502);
  return json({sources:await sourcesRes.json(),logs:await logsRes.json(),generated_at:new Date().toISOString(),role:admin.role});
