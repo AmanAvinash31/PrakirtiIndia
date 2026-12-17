@@ -84,7 +84,8 @@ async function buildContext() {
     note: "Counts are current database row counts for each selected table. Samples are the latest eight records by the stated observation/sample date. These are not necessarily national totals.",
     datasets: {
       modelled_air: air, weather, natural_events: events, biodiversity, satellite_fire_detections: fires,
-      ground_monitor_measurements: groundAir,\n      manual_surface_water_samples: water,
+      ground_monitor_measurements: groundAir,
+      manual_surface_water_samples: water,
       forest_cover_assessment: forest.error ? { available: false } : { available: true, record: forest.data },
     },
     source_registry: sourceRows.map(s => ({ id: s.id, name: s.name, status: s.last_status, last_success_at: s.last_success_at, cadence_minutes: s.sync_frequency_minutes })),
