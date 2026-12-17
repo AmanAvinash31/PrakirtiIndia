@@ -431,3 +431,117 @@ body { font-family: var(--pb-ui-sans); color: var(--pb-ui-ink); }
   :where(.issue-card-v2, .project-card-v2, .action-path-v2, .action-event-card-v2,
     .official-portal-card-v2, .about-pillars-v2 article) { transition: none !important; }
 }
+
+
+/* v1.3 — intelligence centre: editorial hierarchy over analytical density. */
+:where(.insights-command .insights-hero-grid h1, .insights-command .insights-section-heading h2,
+  .insights-command .insights-map-copy h2, .insights-command .insights-records-head h2,
+  .insights-command .storyboard-heading h2, .insights-command .fieldnotes-head h2,
+  .insights-command .source-health-heading h2, .insights-command .insights-panel-head h3,
+  .insights-command .story-card h3, .insights-command .source-health-card h3) {
+  font-family: var(--pb-ui-serif) !important;
+  font-weight: 500 !important;
+  letter-spacing: -.035em !important;
+}
+.insights-command .insights-hero-grid h1 {
+  font-size: clamp(58px, 7vw, 94px) !important;
+  line-height: .94 !important;
+  text-wrap: balance;
+}
+.insights-command .insights-snapshot { border-radius: 10px !important; }
+.insights-command .insights-snapshot > b {
+  font-family: var(--pb-ui-serif) !important;
+  font-weight: 500 !important;
+  font-size: 58px !important;
+}
+.insights-command .insights-section-heading h2,
+.insights-command .insights-map-copy h2,
+.insights-command .storyboard-heading h2,
+.insights-command .fieldnotes-head h2,
+.insights-command .source-health-heading h2 {
+  font-size: clamp(38px, 4.7vw, 62px) !important;
+  line-height: .99 !important;
+  text-wrap: balance;
+}
+.insights-command .insight-metric,
+.insights-command .story-card,
+.insights-command .fieldnote-card,
+.insights-command .source-health-card,
+.insights-command .signal-panel,
+.insights-command .atlas-workspace,
+.insights-command .air-trend-section,
+.insights-command .insights-evidence-card {
+  border-radius: 10px !important;
+}
+.insights-command .insight-metric {
+  box-shadow: 0 6px 20px rgba(16,39,29,.035) !important;
+}
+.insights-command .insight-metric > b,
+.insights-command .story-card > strong {
+  font-family: var(--pb-ui-serif) !important;
+  font-weight: 500 !important;
+  letter-spacing: -.025em;
+}
+.insights-command .atlas-workspace {
+  border: 1px solid var(--pb-ui-line) !important;
+  box-shadow: 0 12px 32px rgba(16,39,29,.07) !important;
+}
+.insights-command .atlas-toolbar {
+  background: var(--pb-ui-forest-900) !important;
+}
+.insights-command .atlas-layer-switch button,
+.insights-command .atlas-view-switch button {
+  border-radius: 6px !important;
+  font-family: var(--pb-ui-sans);
+}
+.insights-command .signal-panel,
+.insights-command .air-trend-panel,
+.insights-command .insights-table-shell {
+  border: 1px solid var(--pb-ui-line) !important;
+  box-shadow: 0 8px 24px rgba(16,39,29,.035) !important;
+}
+.insights-command .story-card {
+  border: 1px solid var(--pb-ui-line);
+  box-shadow: 0 8px 24px rgba(16,39,29,.035);
+}
+.insights-command .source-health-card {
+  background: var(--pb-ui-surface);
+  border: 1px solid var(--pb-ui-line);
+}
+.insights-command .insights-trust,
+.insights-command .storyboard-method,
+.insights-command .fieldnotes-disclaimer,
+.insights-command .insights-evidence-method {
+  border-radius: 8px !important;
+}
+.insights-command .insights-table th,
+.insights-command .insights-table td {
+  font-family: var(--pb-ui-sans);
+}
+.insights-command .insights-table th {
+  letter-spacing: .1em;
+}
+.insights-command .insights-table tbody tr { transition: background .16s ease; }
+.insights-command .insights-table tbody tr:hover { background: #f0f4eb !important; }
+.insights-command .air-trend-controls select {
+  border-radius: 7px !important;
+  font-family: var(--pb-ui-sans);
+}
+.insights-command .insights-data-status { border-radius: 8px; }
+.insights-command .insights-map-frame,
+.insights-command .atlas-map-frame { border-radius: 8px; overflow: hidden; }
+
+@media (max-width: 760px) {
+  .insights-command .insights-hero-grid h1 { font-size: clamp(48px, 11vw, 68px) !important; }
+  .insights-command .insights-content-v2 { width: calc(100% - 32px) !important; }
+  .insights-command .insights-section-heading,
+  .insights-command .storyboard-heading,
+  .insights-command .source-health-heading,
+  .insights-command .fieldnotes-head {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 14px !important;
+  }
+  .insights-command .insights-map-section { margin-top: 48px !important; }
+  .insights-command .insights-map-frame,
+  .insights-command .atlas-map-frame { height: 360px !important; min-height: 340px; }
+}
