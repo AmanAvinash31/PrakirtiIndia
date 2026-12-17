@@ -18,7 +18,7 @@ const ALLOWED_ORIGINS = new Set([
 const cors = (origin: string | null) => ({
   "Access-Control-Allow-Origin": origin && ALLOWED_ORIGINS.has(origin) ? origin : "https://amanavinash31.github.io",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type, x-client-info",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
   "Vary": "Origin",
 });
 const json = (body: Record<string, unknown>, status = 200, origin: string | null = null) =>
@@ -103,6 +103,7 @@ Do not claim to have run a statistical test or generated a forecast unless the s
 Deno.serve(async (req: Request) => {
   const origin = req.headers.get("origin");
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors(origin) });
+  if (req.method === "GET") return json({ ok: true, ai_configured: Boolean(OPENAI_API_KEY), model: MODEL }, 200, origin);
   if (req.method !== "POST") return json({ error: "Method not allowed." }, 405, origin);
   if (origin && !ALLOWED_ORIGINS.has(origin)) return json({ error: "Origin not allowed." }, 403, origin);
   if (!SUPABASE_URL || !SERVICE_KEY) return json({ error: "The environmental data service is not configured." }, 503, origin);
