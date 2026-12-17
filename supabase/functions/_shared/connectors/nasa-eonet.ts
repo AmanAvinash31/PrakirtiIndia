@@ -31,11 +31,11 @@ async function fetchRecords(): Promise<ConnectorResult<NasaEonetRecord>> {
   }
 
   const fetchedAt = new Date().toISOString();
-  const records: NasaEonetRecord[] = payload.events.map((event: any) => {
+  const records: NasaEonetRecord[] = payload.events.filter((event: any) => event?.id != null).map((event: any) => {
     const point = (event.geometry ?? []).filter((item: any) => item.type === "Point").slice(-1)[0];
     const coordinates = point?.coordinates;
-    const longitude = Array.isArray(coordinates) && Number.isFinite(Number(coordinates[0])) ? Number(coordinates[0]) : null;
-    const latitude = Array.isArray(coordinates) && Number.isFinite(Number(coordinates[1])) ? Number(coordinates[1]) : null;
+    const longitude = Array.isArray(coordinates) && coordinates[0] != null && Number.isFinite(Number(coordinates[0])) ? Number(coordinates[0]) : null;
+    const latitude = Array.isArray(coordinates) && coordinates[1] != null && Number.isFinite(Number(coordinates[1])) ? Number(coordinates[1]) : null;
     const eventDate = point?.date && !Number.isNaN(Date.parse(point.date)) ? new Date(point.date).toISOString() : null;
 
     return {
