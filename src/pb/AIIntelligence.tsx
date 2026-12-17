@@ -1,4 +1,5 @@
-import { FormEvent, useMemo, useRef, useState } from "react";
+import { useRef, useState } from "react";
+import type { FormEvent } from "react";
 import { Activity, ArrowUpRight, Bot, CheckCircle2, Clock3, Database, Leaf, LoaderCircle, Send, ShieldCheck, Sparkles, Wind, XCircle } from "lucide-react";
 import { Link } from "react-router-dom";
 import { supabase } from "../lib/supabase";
@@ -28,7 +29,6 @@ export default function AIIntelligence({ setMeta }: { setMeta: () => void }) {
   const [error, setError] = useState("");
   const [snapshotAt, setSnapshotAt] = useState<string | null>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  const latestSources = useMemo(() => [...messages].reverse().find(message => message.role === "assistant" && message.citations?.length)?.citations ?? [], [messages]);
 
   const send = async (value = question) => {
     const prompt = value.trim();
