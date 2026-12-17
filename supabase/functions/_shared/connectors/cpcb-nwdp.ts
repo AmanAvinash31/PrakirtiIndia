@@ -11,32 +11,32 @@ function parseCsvRows(text:string):string[][] {
     if(quoted){if(ch==='"'&&text[i+1]==='"'){cell+='"';i++;}else if(ch==='"')quoted=false;else cell+=ch;}
     else if(ch==='"')quoted=true;
     else if(ch===","){row.push(cell);cell="";}
-    else if(ch==="\\n"){row.push(cell.replace(/\\r$/,""));if(row.some(v=>v.trim()))rows.push(row);row=[];cell="";}
+    else if(ch==="\n"){row.push(cell.replace(/\r$/,""));if(row.some(v=>v.trim()))rows.push(row);row=[];cell="";}
     else cell+=ch;
   }
-  row.push(cell.replace(/\\r$/,""));if(row.some(v=>v.trim()))rows.push(row);
+  row.push(cell.replace(/\r$/,""));if(row.some(v=>v.trim()))rows.push(row);
   return rows;
 }
 function waterHeader(value:string):string {
-  return value.toLowerCase().replace(/\\u00a0/g," ").replace(/[^a-z0-9]+/g," ").trim();
+  return value.toLowerCase().replace(/\u00a0/g," ").replace(/[^a-z0-9]+/g," ").trim();
 }
 function waterDate(value:string):string|null {
   const v=value.trim(); if(!v)return null;
-  const m=v.match(/^(\\d{1,2})[\\/-](\\d{1,2})[\\/-](\\d{4})(?:\\s+\\d{1,2}:\\d{2}(?::\\d{2})?)?$/);
+  const m=v.match(/^(\d{1,2})[\/-](\d{1,2})[\/-](\d{4})(?:\s+\d{1,2}:\d{2}(?::\d{2})?)?$/);
   if(m){const day=Number(m[1]),month=Number(m[2]),year=Number(m[3]);const d=new Date(Date.UTC(year,month-1,day));if(d.getUTCFullYear()===year&&d.getUTCMonth()===month-1&&d.getUTCDate()===day)return d.toISOString().slice(0,10);return null;}
   const d=new Date(v);return Number.isNaN(d.getTime())?null:d.toISOString().slice(0,10);
 }
 function waterValue(value:string):{numeric:number|null;text:string|null} {
   const v=value.trim();if(!v)return{numeric:null,text:null};
-  if(/^(ND|BDL|BQL|NA|N\\/A|not detected|below detection limit)$/i.test(v)||/^[<>]/.test(v))return{numeric:null,text:v};
-  if(/^-?(?:\\d+\\.?\\d*|\\.\\d+)(?:[eE][+-]?\\d+)?$/.test(v)){const n=Number(v);return Number.isFinite(n)?{numeric:n,text:null}:{numeric:null,text:v};}
+  if(/^(ND|BDL|BQL|NA|N\/A|not detected|below detection limit)$/i.test(v)||/^[<>]/.test(v))return{numeric:null,text:v};
+  if(/^-?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?$/.test(v)){const n=Number(v);return Number.isFinite(n)?{numeric:n,text:null}:{numeric:null,text:v};}
   return{numeric:null,text:v};
 }
 function waterUnit(header:string):string|null {
-  const m=header.match(/\\(([^)]+)\\)\\s*$/)??header.match(/\\[([^\\]]+)\\]\\s*$/);
+  const m=header.match(/\(([^)]+)\)\s*$/)??header.match(/\[([^\]]+)\]\s*$/);
   if(m)return m[1].trim();
-  const u=header.match(/(mg\\s*\\/?\\s*l|ug\\s*\\/?\\s*l|µg\\s*\\/?\\s*l|ppm|ppb|ntu|mpn\\s*\\/?\\s*100\\s*ml|°\\s*c|deg\\s*c|cfu\\s*\\/?\\s*ml)/i);
-  return u?.[1]?.replace(/\\s+/g," ").trim()??null;
+  const u=header.match(/(mg\s*\/?\s*l|ug\s*\/?\s*l|µg\s*\/?\s*l|ppm|ppb|ntu|mpn\s*\/?\s*100\s*ml|°\s*c|deg\s*c|cfu\s*\/?\s*ml)/i);
+  return u?.[1]?.replace(/\s+/g," ").trim()??null;
 }
 async function sha256(value:string):Promise<string> {
   const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(value));
@@ -46,7 +46,6 @@ async function sha256(value:string):Promise<string> {
 async function fetchRecords():Promise<ConnectorResult<CpcbWaterQualityRecord>> {
   const source=SOURCE_ID;
   const resourceStats:{dataset:string;resource:string;rows:number;measurements:number;status:string}[]=[];
-  const allRows:Record<string,unknown>[]=[];
   const searchUrl="https://nwdp.nwic.gov.in/api/3/action/package_search?q=Surface%20Water%20Quality%20CPCB&rows=100";
   const searchRes=await fetch(searchUrl,{headers:{"Accept":"application/json","User-Agent":"PrakirtiBharat/1.0"},signal:AbortSignal.timeout(20000)});
   if(!searchRes.ok)throw new Error("NWDP catalogue API returned HTTP "+searchRes.status);
