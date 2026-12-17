@@ -14,18 +14,28 @@ import {
 import { Heading, More, photo, AreaSelect } from './common'
 import { call, cloud, local, date } from './data'
 import { initiatives } from './catalog'
+import { auth } from './auth'
 import { Cards } from './Features'
-const categories = Array.from(new Set(initiatives.flatMap((p) => p.tags))).sort()
 export function Projects() {
   const { slug } = useParams(),
     [params, set] = useSearchParams()
   const [area, change] = useState(params.get('state') || '')
+  const [items, setItems] = useState(initiatives)
+  useEffect(() => {
+    if (!cloud) return
+    let active = true
+    void auth.from('pb_projects').select('record').not('verified_at', 'is', null).then(({ data, error }) => {
+      if (active && !error && data?.length) setItems(data.map((row) => row.record as (typeof initiatives)[number]))
+    })
+    return () => { active = false }
+  }, [])
+  const categories = Array.from(new Set(items.flatMap((p) => p.tags))).sort()
   const category = params.get('category') || ''
-  const results = initiatives.filter(
+  const results = items.filter(
     (p) => (!area || area === p.state) && (!category || p.tags.includes(category)),
   )
   if (slug) {
-    const p = initiatives.find((i) => i.id === slug)
+    const p = items.find((i) => i.id === slug)
     if (!p) return <Missing />
     return (
       <div className="content wrap article">
