@@ -1,4 +1,4 @@
-import { fetchUsgsEarthquakeRecords } from "../_shared/connectors/usgs-earthquakes.ts";
+import { usgsEarthquakeConnector } from "../_shared/connectors/usgs-earthquakes.ts";
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -164,7 +164,7 @@ async function syncUsgsEarthquakes() {
   const run=await logStart(source);
   let fetched=0,inserted=0;
   try {
-    const {records,metadata}=await fetchUsgsEarthquakeRecords();
+    const {records,metadata}=await usgsEarthquakeConnector.fetch();
     fetched=records.length;
     inserted=await upsert("natural_events",records,"source_id,external_id");
     await logFinish(run,source,"success",fetched,inserted,undefined,metadata);
