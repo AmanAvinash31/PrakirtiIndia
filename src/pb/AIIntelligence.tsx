@@ -21,6 +21,13 @@ function formatTime(value?: string | null) {
 
 export default function AIIntelligence({ setMeta }: { setMeta: () => void }) {
   useEffect(() => { setMeta(); }, [setMeta]);
+  useEffect(() => {
+    let active = true;
+    void supabase.functions.invoke("prakirti-ai", { method: "GET" }).then(({ data, error }) => {
+      if (active) setServiceStatus(error ? "offline" : data?.ai_configured ? "ready" : "setup");
+    }).catch(() => { if (active) setServiceStatus("offline"); });
+    return () => { active = false; };
+  }, []);
   const [messages, setMessages] = useState<Message[]>([{
     role: "assistant",
     content: "Namaste. I’m Prakirti AI. Ask me about environmental observations, recorded events, air quality, biodiversity, water samples or forest-cover assessments. I’ll use the data currently available in Prakirti Bharat and tell you when the evidence is incomplete.",
@@ -29,6 +36,7 @@ export default function AIIntelligence({ setMeta }: { setMeta: () => void }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [snapshotAt, setSnapshotAt] = useState<string | null>(null);
+  const [serviceStatus, setServiceStatus] = useState<"checking" | "ready" | "setup" | "offline">("checking");
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   const send = async (value = question) => {
@@ -92,14 +100,14 @@ export default function AIIntelligence({ setMeta }: { setMeta: () => void }) {
       <section className="pai-workspace">
         <div className="pai-workspace-head">
           <div><span className="pai-section-index">01 / ASK PRAKIRTI</span><h2>Your environmental <em>research desk.</em></h2></div>
-          <div className="pai-model-pill"><span/> AI ASSISTANT · GPT-5.4 MINI</div>
+          <div className={"pai-model-pill " + serviceStatus}><span/> AI ASSISTANT · GPT-5.4 MINI</div>
         </div>
         <div className="pai-layout">
           <section className="pai-chat-panel" aria-label="Prakirti AI chat">
             <div className="pai-chat-head">
               <div className="pai-avatar"><Bot size={20}/></div>
               <div><b>Prakirti AI</b><small>Environmental intelligence assistant</small></div>
-              <span className="pai-chat-status"><i/> READY</span>
+              <span className={"pai-chat-status " + serviceStatus}><i/>{serviceStatus === "checking" ? "CHECKING" : serviceStatus === "ready" ? "CONNECTED" : serviceStatus === "setup" ? "SETUP REQUIRED" : "OFFLINE"}</span>
             </div>
             <div className="pai-messages" aria-live="polite" aria-relevant="additions">
               {messages.map((message, index) => <article className={"pai-message " + message.role} key={index}>
@@ -116,6 +124,7 @@ export default function AIIntelligence({ setMeta }: { setMeta: () => void }) {
               {busy && <article className="pai-message assistant"><div className="pai-message-avatar"><Sparkles size={14}/></div><div className="pai-message-body"><div className="pai-message-label">PRAKIRTI AI</div><p className="pai-thinking"><LoaderCircle size={15}/> Checking the environmental data and preparing an answer…</p></div></article>}
               <div className="pai-message-end"/>
             </div>
+            {serviceStatus === "setup" && <div className="pai-setup-note"><ShieldCheck size={15}/><span><b>One setup step remains.</b> Add your OpenAI API key as <code>OPENAI_API_KEY</code> in <a href="https://supabase.com/dashboard/project/vwzjbzfqpgzydbgiztmh/functions/secrets" target="_blank" rel="noreferrer">Supabase Edge Function Secrets</a>. Never add the key to the website code.</span></div>}
             {error && <div className="pai-error"><XCircle size={15}/><span>{error}</span></div>}
             <form className="pai-composer" onSubmit={submit}>
               <textarea ref={inputRef} value={question} onChange={event => setQuestion(event.target.value)} onKeyDown={event => { if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); void send(); } }} placeholder="Ask about India's environment, trends or a dataset…" rows={2} maxLength={1200} disabled={busy}/>
