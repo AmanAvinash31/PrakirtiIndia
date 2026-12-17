@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { Leaf, Menu, X, ArrowUpRight, ChevronDown } from "lucide-react";
-export const NAV: [string, string][] = [["/", "Home"], ["/map/", "Map & Analytics"], ["/air-monitoring/", "Air Monitoring"], ["/forest-fires/", "Forest Fires"], ["/natural-calamities/", "Natural Calamities"], ["/event-trends/", "Event Trends"], ["/biodiversity/", "Biodiversity"], ["/water-monitoring/", "Water Monitoring"], ["/land-forests/", "Land & Forests"], ["/live-feeds/", "Live Feeds"], ["/insights/", "Insights"], ["/projects/", "Projects"], ["/resources/", "Resources"], ["/take-action/", "Take Action"], ["/about/", "About"]];
-const PRIMARY: [string, string][] = [["/map/", "Explore"], ["/insights/", "Insights"], ["/issues/", "Issues"], ["/take-action/", "Take action"], ["/about/", "About"]];
+export const NAV: [string, string][] = [["/", "Home"], ["/map/", "Map & Analytics"], ["/air-monitoring/", "Air Monitoring"], ["/forest-fires/", "Forest Fires"], ["/natural-calamities/", "Natural Calamities"], ["/event-trends/", "Event Trends"], ["/biodiversity/", "Biodiversity"], ["/water-monitoring/", "Water Monitoring"], ["/land-forests/", "Land & Forests"], ["/live-feeds/", "Live Feeds"], ["/insights/", "Insights"], ["/ai/", "AI Assistant"], ["/projects/", "Projects"], ["/resources/", "Resources"], ["/take-action/", "Take Action"], ["/about/", "About"]];
+const PRIMARY: [string, string][] = [["/map/", "Explore"], ["/insights/", "Insights"], ["/ai/", "AI Assistant"], ["/issues/", "Issues"], ["/take-action/", "Take action"], ["/about/", "About"]];
 export function PBHeader() {
   const [open, setOpen] = useState(false);
   const [monitorOpen, setMonitorOpen] = useState(false);
@@ -40,7 +40,7 @@ export function PBFooter() {
     <div role="contentinfo" className="pb-footer"><div className="pb-wrap">
       <div className="pb-fgrid">
         <div><div className="pb-brand"><span className="pb-brand-name">prakriti</span><small>BHARAT</small></div><p>A clearer view of India's environment, and a practical way to be part of its future.</p></div>
-        <div><b>Explore</b>{NAV.slice(1, 11).map(([p, t]) => <Link key={p} to={p}>{t}</Link>)}</div>
+        <div><b>Explore</b>{NAV.slice(1, 12).map(([p, t]) => <Link key={p} to={p}>{t}</Link>)}</div>
         <div><b>Take part</b><Link to="/take-action/">Volunteer and report</Link><Link to="/projects/">Projects</Link><Link to="/resources/">Resources</Link><Link to="/volunteer-safety/">Volunteer safety</Link><a href="mailto:hello@prakirtibharat.org">Contact</a></div>
         <div><b>Transparency</b><Link to="/privacy/">Privacy</Link><Link to="/terms/">Terms</Link><Link to="/data-requests/">Data requests</Link></div>
       </div>
