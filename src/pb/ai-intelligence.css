@@ -107,3 +107,14 @@
 @media(max-width:760px){.pai-hero{padding:48px 22px}.pai-hero-grid{grid-template-columns:1fr;gap:26px}.pai-orbit-card{max-width:430px}.pai-workspace{width:calc(100% - 30px);padding:48px 0 55px}.pai-workspace-head{align-items:flex-start;flex-direction:column}.pai-layout{grid-template-columns:1fr}.pai-messages{min-height:330px;max-height:560px}.pai-side-panel{grid-template-columns:1fr 1fr}.pai-sources-card{grid-row:span 2}.pai-bottom-band{grid-template-columns:1fr;gap:22px;padding:45px 22px}}
 @media(max-width:520px){.pai-hero h1{font-size:47px}.pai-hero-tags{gap:6px}.pai-hero-tags span{font-size:8px}.pai-side-panel{grid-template-columns:1fr}.pai-sources-card{grid-row:auto}.pai-chat-head{padding:0 15px}.pai-messages{padding:18px 14px}.pai-message{max-width:100%}.pai-message.user{max-width:92%}.pai-composer{margin:0 10px 10px}.pai-composer-foot>span{max-width:150px;line-height:1.4}.pai-privacy-note{padding:0 12px 13px}.pai-bottom-band h2{font-size:38px}}
 @media(prefers-reduced-motion:reduce){.pai-orbit-ring,.pai-orbit-core,.pai-thinking svg,.pai-message{animation:none!important}.pai-prompt-list button,.pai-composer-foot button{transition:none!important}}
+
+.pai-chat-status.setup,.pai-model-pill.setup{color:#98633d}
+.pai-chat-status.setup i,.pai-model-pill.setup>span{background:#d5a16d;box-shadow:0 0 0 4px rgba(213,161,109,.14)}
+.pai-chat-status.offline,.pai-model-pill.offline{color:#9a5948}
+.pai-chat-status.offline i,.pai-model-pill.offline>span{background:#c77d68;box-shadow:0 0 0 4px rgba(199,125,104,.14)}
+.pai-chat-status.checking i,.pai-model-pill.checking>span{background:#a4b79a;box-shadow:0 0 0 4px rgba(164,183,154,.14)}
+.pai-setup-note{display:flex;align-items:flex-start;gap:9px;margin:0 17px 12px;padding:12px 13px;border:1px solid #e7d9c5;border-radius:11px;background:#fbf6ed;color:#86623d;font-size:9px;line-height:1.7}
+.pai-setup-note>svg{flex:0 0 auto;margin-top:1px}
+.pai-setup-note b{color:#654b31}
+.pai-setup-note a{color:#426c47;text-decoration:underline;text-underline-offset:2px}
+.pai-setup-note code{font-size:9px;background:#f0e8da;padding:2px 4px;border-radius:4px}
