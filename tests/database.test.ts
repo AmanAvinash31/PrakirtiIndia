@@ -1,3 +1,4 @@
+// Production deployment is built with the public Supabase URL and publishable key from the Pages workflow.
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { PGlite } from '@electric-sql/pglite'
