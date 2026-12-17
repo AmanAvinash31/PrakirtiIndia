@@ -18,6 +18,9 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
+    env:
+      VITE_SUPABASE_URL: https://vwzjbzfqpgzydbgiztmh.supabase.co
+      VITE_SUPABASE_ANON_KEY: sb_publishable_0qqdFqFXaEvN3zI1UejAFg_Rmo7k4HL
     if: github.event_name == 'push' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
