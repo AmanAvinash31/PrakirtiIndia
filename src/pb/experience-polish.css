@@ -291,3 +291,30 @@ select:focus-visible, textarea:focus-visible {
 @media(max-width:760px){.insights-command .insights-hero-v2:after{right:-28%;top:-18%;width:76vw}.insights-command .insights-content-v2{padding-top:24px}.insights-command .insights-section-heading h2,.insights-command .insights-records-head h2{font-size:39px}}
 @media(max-width:480px){.insights-command .insights-hero-v2:after{right:-40%;top:-8%;width:90vw}.insights-command .insights-table-shell{margin-inline:-2px}}
 @media(prefers-reduced-motion:reduce){.insights-command *{transition:none!important;scroll-behavior:auto!important}}
+
+
+/* Projects & Resources — editorial discovery refinements */
+.projects-intro-v2,.resources-intro-v2{align-items:end}
+.projects-grid-v2,.resources-grid-v2{align-items:stretch}
+.project-card-v2,.resource-card-v2{position:relative;overflow:hidden;background:#fbfaf5!important;border-radius:3px!important;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease}
+.project-card-v2:before,.resource-card-v2:before{content:"";position:absolute;inset:0 auto 0 0;width:3px;background:#91a889;opacity:.75}
+.project-card-v2:hover,.resource-card-v2:hover{transform:translateY(-3px);border-color:#b8c9b4!important;box-shadow:0 18px 40px rgba(20,47,31,.09)!important}
+.project-card-v2 h3,.resource-card-v2 h3{font:400 clamp(22px,2.2vw,29px)/1.12 var(--ux-serif);letter-spacing:-.02em}
+.project-card-body-v2 p,.resource-card-v2 p{max-width:62ch;line-height:1.85}
+.project-evidence-v2{background:#eef2e9!important;border-left:2px solid #91a889;padding:13px 15px!important}
+.project-card-v2 a,.resource-card-v2 a{width:fit-content;text-underline-offset:4px}
+.projects-control-v2,.resources-toolbar-v2{box-shadow:0 8px 24px rgba(20,47,31,.035)}
+.projects-search-v2,.resources-search-v2{border:1px solid #dce4d9!important;background:#fffef9!important}
+.projects-search-v2:focus-within,.resources-search-v2:focus-within{border-color:#8eaa8b!important;box-shadow:0 0 0 3px #8eaa8b22}
+.projects-search-v2 input,.resources-search-v2 input{background:transparent!important}
+.projects-empty-v2,.resources-state-v2{border-left:3px solid #91a889!important;text-align:left}
+.official-portals-v2{margin-top:52px;padding-top:38px}
+.official-portals-head-v2 h2{font:400 clamp(30px,4vw,46px)/1.04 var(--ux-serif);letter-spacing:-.03em}
+.official-portals-grid-v2{gap:14px}
+.official-portal-card-v2{position:relative;background:#fbfaf5;border-radius:3px;min-height:235px;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.official-portal-card-v2:hover{transform:translateY(-2px);border-color:#b8c9b4;box-shadow:0 14px 32px rgba(20,47,31,.07)}
+.official-portal-card-v2 h3{font:400 22px/1.18 var(--ux-serif)}
+.official-portal-card-v2>a{margin-top:auto}
+@media(max-width:760px){.projects-intro-v2,.resources-intro-v2{align-items:start}.official-portals-v2{margin-top:40px;padding-top:28px}}
+@media(max-width:480px){.project-card-v2,.resource-card-v2{padding:20px!important}.official-portal-card-v2{padding:17px}}
+@media(prefers-reduced-motion:reduce){.project-card-v2,.resource-card-v2,.official-portal-card-v2{transition:none}.project-card-v2:hover,.resource-card-v2:hover,.official-portal-card-v2:hover{transform:none}}
