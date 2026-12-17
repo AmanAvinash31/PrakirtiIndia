@@ -1,4 +1,5 @@
 import { usgsEarthquakeConnector } from "../_shared/connectors/usgs-earthquakes.ts";
+import { nasaEonetConnector } from "../_shared/connectors/nasa-eonet.ts";
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -110,21 +111,23 @@ async function syncOpenMeteo() {
   } catch(e) { const msg=String(e); await logFinish(run,source,"failed",fetched,inserted,msg); throw e; }
 }
 async function syncEonet() {
-  const source="nasa_eonet"; await registerSource(source,"NASA Earth Observatory Natural Event Tracker","https://eonet.gsfc.nasa.gov/","natural_events");
-  const gate=await shouldRun(source); if(gate) return {source,status:"skipped",reason:gate};
-  const run=await logStart(source); let fetched=0,inserted=0;
+  const source=nasaEonetConnector.sourceId;
+  await registerSource(source,"NASA Earth Observatory Natural Event Tracker","https://eonet.gsfc.nasa.gov/","natural_events");
+  const gate=await shouldRun(source);
+  if(gate) return {source,status:"skipped",reason:gate};
+  const run=await logStart(source);
+  let fetched=0,inserted=0;
   try {
-    const res=await fetch("https://eonet.gsfc.nasa.gov/api/v3/events?status=open&limit=200");
-    if(!res.ok) throw new Error("NASA EONET failed: "+res.status);
-    const payload=await res.json(); const rows=(payload.events??[]).map((e:any)=>{
-      const g=(e.geometry??[]).filter((x:any)=>x.type==="Point").slice(-1)[0];
-      const coords=g?.coordinates;
-      return {source_id:source,external_id:String(e.id),title:e.title,category:e.categories?.[0]?.title??null,description:e.description??null,event_status:e.closed?"closed":"open",event_date:g?.date??null,longitude:Array.isArray(coords)?coords[0]:null,latitude:Array.isArray(coords)?coords[1]:null,source_url:e.sources?.[0]?.url??null,raw_data:e,updated_at:new Date().toISOString()};
-    });
-    fetched=rows.length; inserted=await upsert("natural_events",rows,"source_id,external_id");
-    await logFinish(run,source,"success",fetched,inserted);
-    return {source,status:"success",fetched,inserted};
-  } catch(e) { const msg=String(e); await logFinish(run,source,"failed",fetched,inserted,msg); throw e; }
+    const {records,metadata}=await nasaEonetConnector.fetch();
+    fetched=records.length;
+    inserted=await upsert("natural_events",records,"source_id,external_id");
+    await logFinish(run,source,"success",fetched,inserted,undefined,metadata);
+    return {source,status:"success",fetched,inserted,metadata};
+  } catch(e) {
+    const msg=String(e);
+    await logFinish(run,source,"failed",fetched,inserted,msg);
+    throw e;
+  }
 }
 async function syncGbif() {
   const source="gbif"; await registerSource(source,"GBIF Biodiversity Occurrence API","https://api.gbif.org/v1/","biodiversity");
