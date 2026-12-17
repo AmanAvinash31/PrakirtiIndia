@@ -545,3 +545,199 @@ body { font-family: var(--pb-ui-sans); color: var(--pb-ui-ink); }
   .insights-command .insights-map-frame,
   .insights-command .atlas-map-frame { height: 360px !important; min-height: 340px; }
 }
+
+
+/* v1.4 — specialist monitoring suite: clearer hierarchy, calmer analytical surfaces. */
+:where(.calamity-page, .air-monitor-page, .fire-page, .bio-page, .water-page, .forest-page, .event-trends-page) {
+  color: var(--pb-ui-ink);
+  font-family: var(--pb-ui-sans);
+}
+:where(.cal-hero, .am-hero, .fire-hero, .bio-hero, .water-hero, .forest-hero) {
+  position: relative;
+  isolation: isolate;
+}
+:where(.cal-hero h1, .am-hero h1, .fire-hero h1, .bio-hero h1, .water-hero h1, .forest-hero h1, .et-hero h1) {
+  font-family: var(--pb-ui-serif) !important;
+  font-size: clamp(54px, 6.5vw, 88px) !important;
+  font-weight: 500 !important;
+  letter-spacing: -.045em !important;
+  line-height: .96 !important;
+  text-wrap: balance;
+}
+:where(.cal-hero-copy > p, .am-hero-copy > p, .fire-hero > div > p, .bio-hero-copy > p, .water-hero-copy > p, .forest-hero > div > p, .et-hero p) {
+  max-width: 64ch;
+  font-size: 14px;
+  line-height: 1.8;
+}
+:where(.cal-kicker, .am-kicker, .fire-kicker, .bio-kicker, .water-kicker, .forest-kicker, .et-kicker) {
+  letter-spacing: .16em;
+  font-size: 10px;
+  font-weight: 700;
+}
+:where(.cal-hero aside, .am-hero-aside, .fire-hero aside, .bio-hero aside, .water-hero aside, .forest-hero aside) {
+  border: 1px solid rgba(217,239,138,.22);
+  border-radius: 10px;
+  box-shadow: 0 18px 44px rgba(0,0,0,.10);
+}
+:where(.cal-heading h2, .am-heading h2, .am-section-head h2, .fire-title-row h2, .fire-map-head h2, .bio-heading h2, .bio-map-head h2, .water-intro h2, .water-map-heading h2, .forest-heading h2, .forest-state-head h2) {
+  font-size: clamp(34px, 4vw, 54px) !important;
+  line-height: 1 !important;
+  font-weight: 500 !important;
+}
+:where(.cal-metrics article, .am-metrics article, .fire-metrics article, .bio-metrics article, .water-metrics article, .forest-metrics article, .et-metrics article) {
+  position: relative;
+  overflow: hidden;
+  background: var(--pb-ui-surface);
+  border: 1px solid var(--pb-ui-line);
+  box-shadow: 0 6px 22px rgba(16,39,29,.035);
+  padding: clamp(18px, 2vw, 25px);
+}
+:where(.cal-metrics article, .am-metrics article, .fire-metrics article, .bio-metrics article, .water-metrics article, .forest-metrics article, .et-metrics article) > b {
+  display: block;
+  margin: 10px 0 7px;
+  font-family: var(--pb-ui-serif);
+  font-size: clamp(28px, 3vw, 42px);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -.035em;
+  font-variant-numeric: tabular-nums;
+}
+:where(.cal-metrics article > small, .am-metrics article > small, .fire-metrics article > small, .bio-metrics article > small, .water-metrics article > small, .forest-metrics article > small) {
+  font-size: 10px;
+  letter-spacing: .09em;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+:where(.cal-metrics article > p, .am-metrics article > p, .fire-metrics article > p, .bio-metrics article > p, .water-metrics article > p, .forest-metrics article > p) {
+  font-size: 11px;
+  line-height: 1.6;
+}
+:where(.cal-insight-card, .cal-map-aside, .am-panel, .am-hero-aside, .fire-map-aside, .bio-map-aside, .water-map-aside, .forest-charts article, .et-panel) {
+  background: var(--pb-ui-surface);
+  border: 1px solid var(--pb-ui-line);
+  border-radius: 10px;
+  box-shadow: 0 8px 26px rgba(16,39,29,.04);
+}
+:where(.cal-map-shell, .am-map-shell, .fire-map, .bio-map-shell, .water-map-shell) {
+  border: 1px solid var(--pb-ui-line);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 12px 30px rgba(16,39,29,.07);
+}
+:where(.cal-map-aside, .am-map-note, .fire-map-aside, .bio-map-aside, .water-map-aside) {
+  padding: 20px;
+}
+:where(.cal-map-head, .am-section-head, .fire-map-head, .bio-map-head, .water-map-heading, .forest-state-head, .cal-records-head, .am-records-head, .fire-records-title, .bio-records-head, .water-records-heading) {
+  gap: 18px;
+}
+:where(.cal-filters, .am-heading label, .fire-title-row label, .bio-filters, .water-filters, .forest-controls, .et-controls) {
+  font-family: var(--pb-ui-sans);
+}
+:where(.cal-filters select, .am-heading select, .am-panel-head select, .fire-title-row select, .fire-map-head select, .bio-filters select, .water-filters select, .forest-controls select, .forest-controls input, .et-control select) {
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid #d5ded2;
+  border-radius: 7px;
+  background: #fffef9;
+  color: var(--pb-ui-ink);
+}
+:where(.cal-filters select, .am-heading select, .am-panel-head select, .fire-title-row select, .fire-map-head select, .bio-filters select, .water-filters select, .forest-controls select, .forest-controls input, .et-control select):focus-visible {
+  outline: 3px solid rgba(125,156,105,.28);
+  border-color: #78966a;
+}
+:where(.cal-table-wrap, .am-table-wrap, .fire-table-wrap, .bio-table-wrap, .water-table-wrap, .forest-table-wrap) {
+  overflow-x: auto;
+  border: 1px solid var(--pb-ui-line);
+  border-radius: 10px;
+  background: var(--pb-ui-surface);
+}
+:where(.cal-table-wrap, .am-table-wrap, .fire-table-wrap, .bio-table-wrap, .water-table-wrap, .forest-table-wrap) table {
+  min-width: 680px;
+  border-collapse: separate;
+  border-spacing: 0;
+}
+:where(.cal-table-wrap, .am-table-wrap, .fire-table-wrap, .bio-table-wrap, .water-table-wrap, .forest-table-wrap) thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: #edf1e8;
+  color: #405445;
+  font-size: 10px;
+  letter-spacing: .09em;
+  text-transform: uppercase;
+}
+:where(.cal-table-wrap, .am-table-wrap, .fire-table-wrap, .bio-table-wrap, .water-table-wrap, .forest-table-wrap) tbody tr:hover {
+  background: #f1f4ed;
+}
+:where(.cal-integrity, .am-integrity, .fire-integrity, .bio-integrity, .water-integrity, .forest-integrity, .cal-provider-strip, .cal-aside-note, .am-map-footnote, .am-panel-note, .fire-note, .bio-aside-note, .water-cadence, .forest-context, .forest-foot, .et-method) {
+  border-radius: 9px;
+}
+:where(.cal-error, .am-error, .fire-error, .bio-error, .water-error, .forest-error, .et-error, .water-stale) {
+  border-radius: 8px;
+}
+:where(.cal-hero-links, .am-hero-links, .fire-links, .bio-hero-links, .water-source-links, .forest-hero-links) a {
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+:where(.cal-insight-card, .cal-metrics article, .am-metrics article, .fire-metrics article, .bio-metrics article, .water-metrics article, .forest-metrics article, .et-metrics article, .forest-charts article) {
+  transition: border-color .18s ease, box-shadow .18s ease, transform .18s ease;
+}
+:where(.cal-insight-card, .cal-metrics article, .am-metrics article, .fire-metrics article, .bio-metrics article, .water-metrics article, .forest-metrics article, .et-metrics article, .forest-charts article):hover {
+  border-color: #c5d3c0;
+  box-shadow: 0 14px 32px rgba(16,39,29,.075);
+}
+.event-trends-page .et-wrap { padding-top: clamp(38px, 5vw, 72px); padding-bottom: 72px; }
+.event-trends-page .et-hero { margin: 18px 0 30px; }
+.event-trends-page .et-hero h1 { font-size: clamp(52px, 6.5vw, 86px) !important; }
+.event-trends-page .et-controls { padding: 16px; border: 1px solid var(--pb-ui-line); border-radius: 10px; background: var(--pb-ui-surface); }
+.event-trends-page .et-panel { padding: clamp(18px, 2.4vw, 28px); }
+.event-trends-page .et-panel-head h2 { font-size: clamp(26px, 3vw, 38px); }
+
+@media (max-width: 900px) {
+  :where(.cal-hero, .am-hero, .fire-hero, .bio-hero, .water-hero, .forest-hero) {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 24px !important;
+  }
+  :where(.cal-map-grid, .am-map-layout, .fire-map-grid, .bio-map-grid, .water-map-grid) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  :where(.cal-map-aside, .am-map-note, .fire-map-aside, .bio-map-aside, .water-map-aside) {
+    min-height: auto !important;
+  }
+}
+@media (max-width: 760px) {
+  :where(.cal-content, .am-content, .fire-content, .bio-content, .water-content, .forest-content, .et-wrap) {
+    width: calc(100% - 32px) !important;
+  }
+  :where(.cal-heading, .am-heading, .am-section-head, .fire-title-row, .fire-map-head, .bio-heading, .bio-map-head, .water-intro, .water-map-heading, .forest-heading, .forest-state-head, .cal-records-head, .am-records-head, .fire-records-title, .bio-records-head, .water-records-heading) {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  :where(.cal-metrics, .am-metrics, .fire-metrics, .bio-metrics, .water-metrics, .forest-metrics, .et-metrics) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+  :where(.cal-map-shell, .am-map-shell, .fire-map, .bio-map-shell, .water-map-shell) {
+    height: min(62vh, 430px) !important;
+    min-height: 340px !important;
+  }
+  :where(.cal-filters, .bio-filters, .water-filters, .forest-controls, .et-controls) {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+  .event-trends-page .et-controls { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 460px) {
+  :where(.cal-metrics, .am-metrics, .fire-metrics, .bio-metrics, .water-metrics, .forest-metrics, .et-metrics) {
+    grid-template-columns: minmax(0,1fr) !important;
+  }
+  :where(.cal-hero h1, .am-hero h1, .fire-hero h1, .bio-hero h1, .water-hero h1, .forest-hero h1, .et-hero h1) {
+    font-size: clamp(44px, 12vw, 60px) !important;
+  }
+  .event-trends-page .et-controls { grid-template-columns: minmax(0,1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.cal-insight-card, .cal-metrics article, .am-metrics article, .fire-metrics article, .bio-metrics article, .water-metrics article, .forest-metrics article, .et-metrics article, .forest-charts article) {
+    transition: none !important;
+  }
+}
