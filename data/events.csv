@@ -1,2 +1,0 @@
-event_slug,title,issue,state,city,venue,starts_at,ends_at,capacity,spots_available,age_rule,safety_note,source_name,source_url,source_date,verified,verified_by,verified_at,review_due,published
-staging-sample-event,Staging sample event,Waste,Delhi,Delhi,To be confirmed,2027-01-01T03:30:00Z,,,,16+ or with guardian,,,,,FALSE,,,,FALSE

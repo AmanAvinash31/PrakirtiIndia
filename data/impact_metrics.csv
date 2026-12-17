@@ -1,5 +1,0 @@
-metric_key,label,value_number,display_value,unit,source_name,source_url,source_date,verified,verified_by,verified_at,review_due,published,sort_order
-saplings_planted,Saplings planted,,Coming soon,saplings,,,,FALSE,,,,FALSE,10
-waste_collected,Waste collected,,Coming soon,tonnes,,,,FALSE,,,,FALSE,20
-registered_volunteers,Registered volunteers,,Coming soon,people,,,,FALSE,,,,FALSE,30
-active_states,States with active projects,,Coming soon,states,,,,FALSE,,,,FALSE,40
