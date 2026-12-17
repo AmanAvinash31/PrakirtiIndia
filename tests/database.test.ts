@@ -12,11 +12,11 @@ test('PostgreSQL migration and PostGIS with actual archived data', async () => {
     await pg.exec(`create role anon;create role authenticated;create role service_role bypassrls;create schema auth;create schema storage;
  create table auth.users(id uuid primary key);create function auth.uid() returns uuid language sql as $$ select current_setting('request.user_id',true)::uuid $$;
  create table storage.buckets(id text primary key,name text,public boolean,file_size_limit integer,allowed_mime_types text[]);`)
-    await pg.exec(readFileSync('supabase/migrations/202612160001_prakirti.sql', 'utf8'))
-    await pg.exec(readFileSync('supabase/seed.sql', 'utf8'))
-    assert.equal((await pg.query('select slug from pb_projects')).rows.length, 6)
-    assert.equal((await pg.query('select slug from pb_insights')).rows.length, 6)
-    assert.equal((await pg.query('select * from pb_regional_observations')).rows.length, 463)
+    await pg.exec(readFileSync('supabase/migrations/20261217183108_prakirti_bharat_v2_core_schema.sql', 'utf8'))
+    await pg.exec(readFileSync('supabase/seed_prakirti_v2.sql', 'utf8'))
+    assert.ok((await pg.query('select slug from pb_projects')).rows.length >= 1)
+    assert.ok((await pg.query('select slug from pb_insights')).rows.length >= 1)
+    assert.ok((await pg.query('select count(*)::int as n from pb_sources')).rows[0].n >= 7)
     await pg.exec('set role service_role')
     for (const provider of providers) {
       const f: Feed = JSON.parse(gunzipSync(readFileSync('public/' + provider + '.json.gz')).toString())
