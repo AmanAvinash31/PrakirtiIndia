@@ -8,7 +8,7 @@ import { providers, type Feed } from '../shared/domain.ts'
 test('PostgreSQL migration and PostGIS with actual archived data', async () => {
   const pg = new PGlite({ extensions: { postgis } })
   try {
-    // Minimal Supabase role, user and storage prerequisites, no access to a hosted tenant.
+    // Minimal V2 Supabase role, user and storage prerequisites; no hosted tenant access.
     await pg.exec(`create role anon;create role authenticated;create role service_role bypassrls;create schema auth;create schema storage;
  create table auth.users(id uuid primary key);create function auth.uid() returns uuid language sql as $$ select current_setting('request.user_id',true)::uuid $$;
  create table storage.buckets(id text primary key,name text,public boolean,file_size_limit integer,allowed_mime_types text[]);`)
