@@ -318,3 +318,44 @@ select:focus-visible, textarea:focus-visible {
 @media(max-width:760px){.projects-intro-v2,.resources-intro-v2{align-items:start}.official-portals-v2{margin-top:40px;padding-top:28px}}
 @media(max-width:480px){.project-card-v2,.resource-card-v2{padding:20px!important}.official-portal-card-v2{padding:17px}}
 @media(prefers-reduced-motion:reduce){.project-card-v2,.resource-card-v2,.official-portal-card-v2{transition:none}.project-card-v2:hover,.resource-card-v2:hover,.official-portal-card-v2:hover{transform:none}}
+
+
+/* Take Action — participation and safety experience */
+.action-intro-v2{align-items:end}
+.action-intro-v2 h2{font:400 clamp(40px,5.2vw,66px)/.98 var(--ux-serif);letter-spacing:-.04em}
+.action-paths-v2{gap:14px!important}
+.action-path-v2{position:relative;min-height:238px!important;display:flex;flex-direction:column;align-items:flex-start;background:#fbfaf5;border:1px solid var(--ux-line)!important;border-radius:3px!important;padding:25px!important;box-shadow:0 8px 24px rgba(20,47,31,.035);transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}
+.action-path-v2:hover{transform:translateY(-3px);border-color:#9bb49a!important;box-shadow:0 16px 34px rgba(20,47,31,.08)!important}
+.action-path-v2>span{font-size:9px;letter-spacing:.14em;color:#a36c35;font-weight:700}
+.action-path-v2>svg{width:28px;height:28px;color:#4d7959;stroke-width:1.5;margin:13px 0}
+.action-path-v2>b{font:400 25px/1.12 var(--ux-serif);color:#254332}
+.action-path-v2>small{font-size:11px;line-height:1.75;color:#69786c;max-width:34ch}
+.action-path-v2>i{display:flex;align-items:center;gap:8px;font-size:10px;font-style:normal;font-weight:700;color:#416c4b;margin-top:auto;padding-top:18px}
+.action-events-v2{margin:clamp(42px,6vw,68px) 0;border-top:1px solid #dce4da;padding-top:35px}
+.action-events-head-v2{align-items:end;margin-bottom:20px}
+.action-events-head-v2 h2{font:400 clamp(32px,4vw,48px)/1.02 var(--ux-serif);letter-spacing:-.03em}
+.action-event-card-v2{background:#fbfaf5;border-radius:3px!important;box-shadow:0 7px 22px rgba(20,47,31,.035)}
+.action-event-date-v2{background:#edf1e9;border-right:1px solid #dce4da}
+.action-event-info-v2 h3{font:400 23px/1.15 var(--ux-serif)}
+.action-event-empty-v2{border:1px dashed #cbd6c9;border-left:3px solid #91a889;background:#f9f8f2;padding:26px!important}
+.action-forms-heading-v2{border-top:1px solid #dce4da;padding-top:40px;margin-top:56px}
+.action-forms-heading-v2 h2{font:400 clamp(36px,4.5vw,54px)/1 var(--ux-serif);letter-spacing:-.035em}
+.action-forms-heading-v2>p{max-width:60ch;font-size:12px;line-height:1.8;color:#69786c}
+.action-forms-v2{margin-top:20px}
+.action-forms-v2 .action-card{background:#fbfaf5;border:1px solid var(--ux-line);border-radius:3px;padding:clamp(20px,3vw,30px);box-shadow:0 8px 24px rgba(20,47,31,.035)}
+.action-forms-v2 .action-card h2{font:400 clamp(27px,3vw,36px)/1.05 var(--ux-serif)}
+.action-forms-v2 .field input,.action-forms-v2 .field select,.action-forms-v2 .field textarea{border-color:#d3ddd1;background:#fffef9;border-radius:2px;min-height:46px}
+.action-forms-v2 .field textarea{min-height:110px}
+.action-forms-v2 .action-card button{min-height:46px;border-radius:2px;font-weight:700}
+.action-safety-v2{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:16px;background:#edf1e9;border:1px solid #dce5d9;border-left:3px solid #789c7e;border-radius:2px;padding:21px 23px;margin-top:28px}
+.action-safety-v2>svg{color:#547d5b;width:22px;height:22px}
+.action-safety-v2 b{font:400 21px/1.15 var(--ux-serif);color:#2c4c35}
+.action-safety-v2 p{font-size:10px;line-height:1.8;color:#657568;margin:6px 0 0}
+.action-safety-v2>a{font-size:10px;font-weight:700;color:#416c4b;display:flex;align-items:center;gap:6px}
+.action-donation-v2{background:#f2eee4;border:1px solid #e6ddca;border-left:3px solid #c28b4e;padding:19px 22px;margin-top:14px}
+.action-donation-v2>span{font-size:8px;letter-spacing:.15em;color:#9a7548;font-weight:700}
+.action-donation-v2>b{display:block;font:400 22px var(--ux-serif);color:#594a35;margin:7px 0}
+.action-donation-v2>p{font-size:10px;line-height:1.75;color:#796f5e;margin:0}
+@media(max-width:760px){.action-intro-v2{align-items:flex-start}.action-safety-v2{grid-template-columns:auto 1fr}.action-safety-v2>a{grid-column:2}.action-events-head-v2{align-items:flex-start;flex-direction:column}}
+@media(max-width:480px){.action-path-v2{min-height:210px!important;padding:20px!important}.action-forms-heading-v2{padding-top:30px;margin-top:40px}.action-safety-v2{padding:17px;gap:11px}.action-donation-v2{padding:17px}}
+@media(prefers-reduced-motion:reduce){.action-path-v2{transition:none}.action-path-v2:hover{transform:none}}
