@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
-import { Leaf, Menu, X, ArrowUpRight } from "lucide-react";
+import { Leaf, Menu, X, ArrowUpRight, ChevronDown } from "lucide-react";
 export const NAV: [string, string][] = [["/", "Home"], ["/map/", "Map & Analytics"], ["/air-monitoring/", "Air Monitoring"], ["/forest-fires/", "Forest Fires"], ["/natural-calamities/", "Natural Calamities"], ["/event-trends/", "Event Trends"], ["/biodiversity/", "Biodiversity"], ["/water-monitoring/", "Water Monitoring"], ["/land-forests/", "Land & Forests"], ["/live-feeds/", "Live Feeds"], ["/insights/", "Insights"], ["/projects/", "Projects"], ["/resources/", "Resources"], ["/take-action/", "Take Action"], ["/about/", "About"]];
 const PRIMARY: [string, string][] = [["/map/", "Explore"], ["/insights/", "Insights"], ["/issues/", "Issues"], ["/take-action/", "Take action"], ["/about/", "About"]];
 export function PBHeader() {
   const [open, setOpen] = useState(false);
+  const [monitorOpen, setMonitorOpen] = useState(false);
   useEffect(() => {
     if (!open) return;
     const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setOpen(false); };
@@ -17,7 +18,16 @@ export function PBHeader() {
       <div className="pb-utility"><div className="pb-wrap">INDIA’S ENVIRONMENT, IN CONTEXT <span>MONITOR · UNDERSTAND · DISCOVER · ACT</span></div></div>
       <div className="pb-wrap pb-nav">
         <Link to="/" className="pb-brand"><span className="pb-brand-name">prakriti</span><small>BHARAT</small></Link>
-        <nav className="pb-links" aria-label="Primary">{PRIMARY.map(([p, t]) => <NavLink end={p === "/"} key={p} to={p} className={({ isActive }) => (isActive ? "active" : "")}>{t}</NavLink>)}</nav>
+        <nav className="pb-links" aria-label="Primary">
+          <NavLink to="/map/" className={({ isActive }) => (isActive ? "active" : "")}>Explore</NavLink>
+          <details className="pb-nav-menu" open={monitorOpen} onToggle={(event) => setMonitorOpen(event.currentTarget.open)}>
+            <summary aria-label="Open monitoring pages">Monitor <ChevronDown size={13} /></summary>
+            <div className="pb-nav-popover">
+              {NAV.slice(2, 10).map(([p, t]) => <NavLink key={p} to={p} onClick={() => setMonitorOpen(false)}>{t}</NavLink>)}
+            </div>
+          </details>
+          {PRIMARY.slice(1).map(([p, t]) => <NavLink end={p === "/"} key={p} to={p} className={({ isActive }) => (isActive ? "active" : "")}>{t}</NavLink>)}
+        </nav>
         <Link className="pb-cta" to="/take-action/">Get involved <ArrowUpRight size={14} /></Link>
         <button type="button" className="pb-burger" aria-label={open ? "Close navigation menu" : "Open navigation menu"} aria-expanded={open} aria-controls="pb-drawer" onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
       </div>

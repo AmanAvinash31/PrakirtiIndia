@@ -1,0 +1,342 @@
+/* Prakirti Bharat — shared editorial intelligence design system.
+   Site-wide presentation layer. Existing page data, routes and interactions remain untouched. */
+:root {
+  --pb-ui-forest-950: #10271d;
+  --pb-ui-forest-900: #173629;
+  --pb-ui-forest-800: #214a35;
+  --pb-ui-leaf: #7d9c69;
+  --pb-ui-lime: #d9ef8a;
+  --pb-ui-paper: #f5f4ed;
+  --pb-ui-surface: #fffef9;
+  --pb-ui-ink: #1b2b21;
+  --pb-ui-muted: #718075;
+  --pb-ui-line: #dfe5db;
+  --pb-ui-serif: "Cormorant Garamond", Georgia, serif;
+  --pb-ui-sans: "DM Sans", Arial, sans-serif;
+  --pb-ui-radius: 10px;
+  --pb-ui-shadow: 0 18px 48px rgba(16, 39, 29, .075);
+}
+
+html { scroll-behavior: smooth; scroll-padding-top: 92px; }
+body { font-family: var(--pb-ui-sans); color: var(--pb-ui-ink); }
+::selection { background: var(--pb-ui-lime); color: var(--pb-ui-forest-950); }
+
+/* A shared typographic voice across the environmental intelligence workspaces. */
+:where(
+  .cal-hero h1, .ma-hero h1, .am-hero h1, .fire-hero h1, .bio-hero h1,
+  .water-hero h1, .forest-hero h1, .et-hero h1,
+  .cal-heading h2, .cal-map-head h2, .cal-records-head h2,
+  .ma-workspace-heading h2, .ma-analytics-heading h2,
+  .am-heading h2, .am-section-head h2, .am-panel-head h2, .am-records-head h2,
+  .fire-title-row h2, .fire-map-head h2, .fire-records-title h2,
+  .bio-heading h2, .bio-map-head h2, .bio-records-head h2,
+  .water-intro h2, .water-map-heading h2, .water-chart-section h2, .water-records-heading h2,
+  .forest-heading h2, .forest-state-head h2,
+  .et-panel-head h2
+) {
+  font-family: var(--pb-ui-serif);
+  font-weight: 400;
+  letter-spacing: -.035em;
+}
+
+/* Shared content rhythm and surfaces; preserve each page's own information architecture. */
+:where(
+  .cal-content, .ma-workspace, .ma-analytics, .am-content, .fire-content,
+  .bio-content, .water-content, .forest-content, .et-wrap
+) {
+  width: min(1320px, calc(100% - 9vw));
+  max-width: 1320px;
+}
+
+:where(
+  .cal-metrics article, .am-metrics article, .fire-metrics article,
+  .bio-metrics article, .water-metrics article, .forest-metrics article,
+  .et-metrics article, .ma-inspector, .am-panel, .fire-panel,
+  .bio-panel, .water-panel, .forest-panel, .et-panel
+) {
+  border-radius: var(--pb-ui-radius);
+}
+
+:where(
+  .cal-map-shell, .ma-map-shell, .am-map-shell, .fire-map-shell,
+  .bio-map-shell, .water-map-shell, .forest-map-shell,
+  .cal-table-wrap, .am-table-wrap, .fire-table-wrap,
+  .bio-table-wrap, .water-table-wrap, .forest-table-wrap
+) {
+  border-radius: var(--pb-ui-radius);
+  overflow: hidden;
+}
+
+:where(
+  .cal-filters select, .ma-range select, .am-heading select, .am-panel-head select,
+  .fire-title-row select, .fire-map-head select, .bio-filters select,
+  .water-filters select, .et-control select, .et-reset
+) {
+  border-radius: 6px;
+  font-family: var(--pb-ui-sans);
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+
+:where(
+  .cal-metrics article, .am-metrics article, .fire-metrics article,
+  .bio-metrics article, .water-metrics article, .forest-metrics article,
+  .et-metrics article, .ma-inspector
+) {
+  box-shadow: 0 1px 0 rgba(16, 39, 29, .025);
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+
+:where(
+  .cal-metrics article, .am-metrics article, .fire-metrics article,
+  .bio-metrics article, .water-metrics article, .forest-metrics article,
+  .et-metrics article
+):hover {
+  transform: translateY(-2px);
+  box-shadow: var(--pb-ui-shadow);
+  border-color: #c8d5c5;
+}
+
+:where(
+  .cal-table-wrap, .am-table-wrap, .fire-table-wrap,
+  .bio-table-wrap, .water-table-wrap, .forest-table-wrap
+) tbody tr { transition: background .16s ease; }
+
+:where(
+  .cal-table-wrap, .am-table-wrap, .fire-table-wrap,
+  .bio-table-wrap, .water-table-wrap, .forest-table-wrap
+) tbody tr:hover { background: #f1f5ed; }
+
+:where(button, a, input, select, textarea, [tabindex]):focus-visible {
+  outline: 3px solid #b5d66e;
+  outline-offset: 3px;
+}
+
+.pb-header {
+  box-shadow: 0 8px 28px rgba(8, 27, 18, .12);
+  backdrop-filter: blur(16px);
+}
+.pb-brand-name { letter-spacing: -.045em; }
+.pb-footer { border-top: 1px solid rgba(255,255,255,.08); }
+.pb-fgrid a { transition: color .18s ease, transform .18s ease; }
+.pb-fgrid a:hover { color: var(--pb-ui-lime); transform: translateX(2px); }
+
+@media (max-width: 760px) {
+  :where(
+    .cal-content, .ma-workspace, .ma-analytics, .am-content, .fire-content,
+    .bio-content, .water-content, .forest-content, .et-wrap
+  ) { width: calc(100% - 32px); }
+  :where(.cal-hero, .ma-hero, .am-hero, .fire-hero, .bio-hero, .water-hero, .forest-hero) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+  }
+  :where(
+    .cal-heading, .cal-map-head, .cal-records-head,
+    .ma-workspace-heading, .ma-analytics-heading,
+    .am-heading, .am-section-head, .am-panel-head, .am-records-head,
+    .fire-title-row, .fire-map-head, .fire-records-title,
+    .bio-heading, .bio-map-head, .bio-records-head,
+    .water-intro, .water-map-heading, .water-records-heading,
+    .forest-heading, .forest-state-head, .et-hero
+  ) { align-items: flex-start; }
+  :where(.cal-hero h1, .ma-hero h1, .am-hero h1, .fire-hero h1, .bio-hero h1, .water-hero h1, .forest-hero h1, .et-hero h1) {
+    font-size: clamp(42px, 11vw, 60px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+
+/* v1.1 — unify specialist workspaces without flattening their distinct data stories. */
+:root {
+  --pb-ui-serif: "Cormorant Garamond", Georgia, serif;
+  --pb-ui-sans: "DM Sans", Arial, sans-serif;
+}
+
+:where(
+  .cal-hero h1, .ma-hero h1, .am-hero h1, .fire-hero h1, .bio-hero h1,
+  .water-hero h1, .forest-hero h1, .lf-hero h1, .et-hero h1,
+  .cal-insights-heading h2, .cal-map-head h2, .cal-records-head h2,
+  .ma-workspace-heading h2, .ma-analytics-heading h2,
+  .am-heading h2, .am-section-head h2, .am-panel-head h2, .am-records-head h2,
+  .fire-title-row h2, .fire-map-head h2, .fire-records-title h2,
+  .bio-heading h2, .bio-map-head h2, .bio-records-head h2,
+  .water-intro h2, .water-map-heading h2, .water-chart-section h2, .water-records-heading h2,
+  .forest-heading h2, .forest-state-head h2,
+  .et-panel-head h2, .lf-section-head h2, .lf-method h2,
+  .cal-insight-card h3, .forest-charts h3, .lf-card-title h3
+) {
+  font-family: var(--pb-ui-serif);
+  font-weight: 500;
+  letter-spacing: -.025em;
+}
+
+:where(.cal-hero, .ma-hero, .am-hero, .fire-hero, .bio-hero, .water-hero, .forest-hero, .lf-hero) {
+  isolation: isolate;
+}
+:where(.cal-hero, .ma-hero, .am-hero, .fire-hero, .bio-hero, .water-hero, .forest-hero, .lf-hero) h1 {
+  text-wrap: balance;
+}
+:where(.cal-hero-copy > p, .ma-hero-copy > p, .am-hero-copy > p, .bio-hero-copy > p, .water-hero-copy > p, .lf-hero-copy > p) {
+  max-width: 62ch;
+}
+:where(.cal-content, .ma-workspace, .ma-analytics, .am-content, .fire-content, .bio-content, .water-content, .forest-content, .et-wrap, .lf-overview) {
+  max-width: 1320px;
+}
+:where(.cal-insight-card, .ma-inspector, .am-panel, .fire-map-aside, .bio-map-aside, .water-map-aside, .forest-charts article, .et-panel, .lf-card) {
+  border: 1px solid var(--pb-ui-line);
+  border-radius: var(--pb-ui-radius);
+  box-shadow: 0 8px 24px rgba(16, 39, 29, .035);
+}
+:where(.cal-metrics article, .am-metrics article, .fire-metrics article, .bio-metrics article, .water-metrics article, .forest-metrics article, .et-metrics article, .lf-card) {
+  border-radius: var(--pb-ui-radius);
+}
+:where(.cal-map-shell, .ma-map-shell, .am-map-shell, .fire-map, .bio-map-shell, .water-map-shell, .forest-table-wrap) {
+  border-radius: var(--pb-ui-radius);
+}
+:where(.cal-map-aside, .fire-map-aside, .bio-map-aside, .water-map-aside, .ma-inspector) {
+  border-radius: var(--pb-ui-radius);
+}
+:where(.cal-provider-strip, .cal-integrity, .am-integrity, .fire-integrity, .bio-integrity, .water-integrity, .forest-integrity, .ma-integrity-note, .et-method) {
+  border-radius: var(--pb-ui-radius);
+}
+:where(.cal-filters select, .ma-range select, .am-heading select, .am-panel-head select, .fire-title-row select, .fire-map-head select, .bio-filters select, .water-filters select, .et-control select, .forest-controls input, .forest-controls select) {
+  border-radius: 7px;
+  font-family: var(--pb-ui-sans);
+}
+:where(.ma-layer-tabs, .am-switch, .cal-scope) {
+  border-radius: 8px;
+  overflow: hidden;
+}
+:where(.ma-layer-tabs button, .am-switch button, .cal-scope button, .et-reset) {
+  transition: background .18s ease, color .18s ease, box-shadow .18s ease;
+}
+:where(.cal-metrics article, .am-metrics article, .fire-metrics article, .bio-metrics article, .water-metrics article, .forest-metrics article, .et-metrics article, .lf-card, .cal-insight-card) {
+  transition: transform .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+:where(.cal-metrics article, .am-metrics article, .fire-metrics article, .bio-metrics article, .water-metrics article, .forest-metrics article, .et-metrics article, .lf-card, .cal-insight-card):hover {
+  transform: translateY(-2px);
+  box-shadow: var(--pb-ui-shadow);
+  border-color: #c8d5c5;
+}
+:where(.cal-table-wrap, .am-table-wrap, .fire-table-wrap, .bio-table-wrap, .water-table-wrap, .forest-table-wrap) {
+  border-radius: var(--pb-ui-radius);
+  border: 1px solid var(--pb-ui-line);
+}
+:where(.cal-table-wrap, .am-table-wrap, .fire-table-wrap, .bio-table-wrap, .water-table-wrap, .forest-table-wrap) thead th {
+  font-family: var(--pb-ui-sans);
+  letter-spacing: .07em;
+}
+:where(.cal-table-wrap, .am-table-wrap, .fire-table-wrap, .bio-table-wrap, .water-table-wrap, .forest-table-wrap) tbody tr:hover {
+  background: #f0f4eb;
+}
+.lf-card { background: var(--pb-ui-surface); }
+.lf-card-title h3 { font-size: 23px; }
+.lf-grid { gap: 16px; }
+.et-panel { box-shadow: 0 8px 24px rgba(16, 39, 29, .035); }
+.et-hero h1 { font-family: var(--pb-ui-serif); }
+.pb-editorial-home .pe-hero h1,
+.pb-editorial-home .pe-intro h2,
+.pb-editorial-home .pe-section-heading h2,
+.pb-editorial-home .pe-stories-head h2,
+.pb-editorial-home .pe-action h2 {
+  font-family: var(--pb-ui-serif);
+}
+
+@media (max-width: 900px) {
+  :where(.cal-hero, .ma-hero, .am-hero, .fire-hero, .bio-hero, .water-hero, .forest-hero, .lf-hero) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+  }
+  :where(.ma-map-grid, .am-map-layout, .fire-map-grid, .cal-map-grid, .bio-map-grid, .water-map-grid) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :where(.ma-inspector, .am-map-aside, .fire-map-aside, .cal-map-aside, .bio-map-aside, .water-map-aside) {
+    min-height: auto;
+  }
+}
+@media (max-width: 760px) {
+  :where(.cal-content, .ma-workspace, .ma-analytics, .am-content, .fire-content, .bio-content, .water-content, .forest-content, .et-wrap, .lf-overview) {
+    width: calc(100% - 32px);
+  }
+  :where(.cal-heading, .cal-map-head, .cal-records-head, .ma-workspace-heading, .ma-analytics-heading, .am-heading, .am-section-head, .am-panel-head, .am-records-head, .fire-title-row, .fire-map-head, .fire-records-title, .bio-heading, .bio-map-head, .bio-records-head, .water-intro, .water-map-heading, .water-records-heading, .forest-heading, .forest-state-head, .et-hero, .lf-section-head) {
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+  :where(.cal-metrics, .am-metrics, .fire-metrics, .bio-metrics, .water-metrics, .forest-metrics, .et-metrics) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  :where(.cal-map-shell, .ma-map-canvas, .am-map-shell, .fire-map, .bio-map-shell, .water-map-shell) {
+    min-height: 360px;
+    height: min(68vh, 460px);
+  }
+  :where(.cal-filters, .bio-filters, .water-filters, .forest-controls, .et-controls) {
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 460px) {
+  :where(.cal-metrics, .am-metrics, .fire-metrics, .bio-metrics, .water-metrics, .forest-metrics, .et-metrics) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :where(.cal-map-shell, .ma-map-canvas, .am-map-shell, .fire-map, .bio-map-shell, .water-map-shell) {
+    min-height: 320px;
+    height: 58vh;
+  }
+}
+
+
+/* Primary navigation: a compact, keyboard-accessible monitoring menu. */
+.pb-nav-menu { position: relative; display: flex; align-items: center; }
+.pb-nav-menu > summary {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  padding: 10px 13px;
+  border-radius: 999px;
+  color: #26362b;
+  font: 600 12px var(--pb-ui-sans);
+  transition: background .18s ease, color .18s ease;
+}
+.pb-nav-menu > summary::-webkit-details-marker { display: none; }
+.pb-nav-menu > summary:hover,
+.pb-nav-menu[open] > summary { background: #e9eee3; color: var(--pb-ui-forest); }
+.pb-nav-menu > summary svg { transition: transform .18s ease; }
+.pb-nav-menu[open] > summary svg { transform: rotate(180deg); }
+.pb-nav-popover {
+  position: absolute;
+  z-index: 80;
+  top: calc(100% + 12px);
+  left: 0;
+  width: 250px;
+  padding: 8px;
+  display: grid;
+  gap: 3px;
+  background: #fffef9;
+  border: 1px solid var(--pb-ui-line);
+  border-radius: 12px;
+  box-shadow: 0 18px 42px rgba(16, 39, 29, .16);
+}
+.pb-nav-popover a {
+  display: flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 8px 11px;
+  border-radius: 7px;
+  color: var(--pb-ui-ink);
+  font: 500 12px var(--pb-ui-sans);
+  text-decoration: none;
+}
+.pb-nav-popover a:hover,
+.pb-nav-popover a.active { background: #edf2e9; color: var(--pb-ui-forest); }
+.pb-nav-menu:focus-within > summary { outline: 3px solid #b5d66e; outline-offset: 3px; }
+@media (max-width: 959px) {
+  .pb-nav-menu { display: none; }
+}
