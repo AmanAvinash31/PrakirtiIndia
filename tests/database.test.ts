@@ -16,7 +16,7 @@ test('PostgreSQL migration and PostGIS with actual archived data', async () => {
     await pg.exec(readFileSync('supabase/seed_prakirti_v2.sql', 'utf8'))
     assert.ok((await pg.query('select slug from pb_projects')).rows.length >= 1)
     assert.ok((await pg.query('select slug from pb_insights')).rows.length >= 1)
-    assert.ok((await pg.query('select count(*)::int as n from pb_sources')).rows[0].n >= 7)
+    assert.ok((await pg.query<{ n: number }>('select count(*)::int as n from pb_sources')).rows[0].n >= 7)
     await pg.exec('set role service_role')
     for (const provider of providers) {
       const f: Feed = JSON.parse(gunzipSync(readFileSync('public/' + provider + '.json.gz')).toString())
