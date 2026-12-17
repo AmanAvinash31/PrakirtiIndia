@@ -1,9 +1,15 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { Leaf, Menu, X, ArrowUpRight } from "lucide-react";
 export const NAV: [string, string][] = [["/", "Home"], ["/map/", "Map & Analytics"], ["/air-monitoring/", "Air Monitoring"], ["/forest-fires/", "Forest Fires"], ["/natural-calamities/", "Natural Calamities"], ["/event-trends/", "Event Trends"], ["/biodiversity/", "Biodiversity"], ["/water-monitoring/", "Water Monitoring"], ["/land-forests/", "Land & Forests"], ["/live-feeds/", "Live Feeds"], ["/insights/", "Insights"], ["/projects/", "Projects"], ["/about/", "About"]];
 export function PBHeader() {
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    const closeOnEscape = (event: KeyboardEvent) => { if (event.key === "Escape") setOpen(false); };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [open]);
   return (
     <div role="banner" className="pb-header">
       <a className="pb-skip" href="#main-content">Skip to content</a>
@@ -11,7 +17,7 @@ export function PBHeader() {
         <Link to="/" className="pb-brand"><Leaf size={22} />Prakirti <small>Bharat</small></Link>
         <nav className="pb-links" aria-label="Primary">{NAV.map(([p, t]) => <NavLink end={p === "/"} key={p} to={p} className={({ isActive }) => (isActive ? "active" : "")}>{t}</NavLink>)}</nav>
         <Link className="pb-cta" to="/take-action/">Get involved <ArrowUpRight size={14} /></Link>
-        <button className="pb-burger" aria-label="Menu" aria-expanded={open} aria-controls="pb-drawer" onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
+        <button type="button" className="pb-burger" aria-label={open ? "Close navigation menu" : "Open navigation menu"} aria-expanded={open} aria-controls="pb-drawer" onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
       </div>
       <nav id="pb-drawer" className={"pb-wrap pb-drawer" + (open ? " open" : "")} aria-label="Mobile">{NAV.map(([p, t]) => <Link key={p} to={p} onClick={() => setOpen(false)}>{t}</Link>)}<Link to="/take-action/" onClick={() => setOpen(false)}>Get involved</Link><Link to="/resources/" onClick={() => setOpen(false)}>Resources</Link></nav>
     </div>
