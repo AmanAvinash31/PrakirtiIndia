@@ -50,7 +50,7 @@ export default function MapAnalytics({ useData, useOpenAQ, setMeta }: Props) {
   const events = useData("natural_events", "event_date", 500);
   const biodiversity = useData("biodiversity_observations", "observed_at", 500);
   const fires = useData("fire_detections", "detected_at", 500);
-  const water = useData("water_quality_observations", "sampled_at", 1500);
+  const water = useData("water_quality_observations", "sample_date", 1500);
   const forest = useData("forest_cover_assessments", "forest_tree_cover_2023_km2", 100);
   const [layer, setLayer] = useState<Layer>("modelled-air");
   const [range, setRange] = useState<Range>("7d");
@@ -71,7 +71,7 @@ export default function MapAnalytics({ useData, useOpenAQ, setMeta }: Props) {
   const eventRows = useMemo(() => events.data.filter((r: Row) => isIndia(r) && inRange(r, "event_date", range)), [events.data, range]);
   const biodiversityRows = useMemo(() => biodiversity.data.filter((r: Row) => isIndia(r) && inRange(r, "observed_at", range)), [biodiversity.data, range]);
   const fireRows = useMemo(() => fires.data.filter((r: Row) => isIndia(r) && inRange(r, "detected_at", range)), [fires.data, range]);
-  const waterRows = useMemo(() => water.data.filter((r: Row) => isIndia(r) && inRange(r, "sampled_at", range)), [water.data, range]);
+  const waterRows = useMemo(() => water.data.filter((r: Row) => isIndia(r) && inRange(r, "sample_date", range)), [water.data, range]);
   const forestRows = useMemo(() => forest.data.filter((r: Row) => !r.is_national_total), [forest.data]);
   const forestTotal = useMemo(() => forest.data.find((r: Row) => r.is_national_total), [forest.data]);
   const forestTop = useMemo(() => [...forestRows].sort((a: Row, b: Row) => Number(b.forest_cover_2023_km2) - Number(a.forest_cover_2023_km2)).slice(0, 8), [forestRows]);
@@ -82,7 +82,7 @@ export default function MapAnalytics({ useData, useOpenAQ, setMeta }: Props) {
   const rows: Row[] = layer === "modelled-air" ? airRows : layer === "ground-air" ? groundRows : layer === "weather" ? weatherRows : layer === "events" ? eventRows : layer === "biodiversity" ? biodiversityRows : layer === "fire" ? fireRows : layer === "water" ? waterRows : [];
   const loading = layer === "modelled-air" ? air.loading : layer === "ground-air" ? ground.loading : layer === "weather" ? weather.loading : layer === "events" ? events.loading : layer === "biodiversity" ? biodiversity.loading : layer === "fire" ? fires.loading : layer === "water" ? water.loading : layer === "land" ? forest.loading : false;
   const error = layer === "modelled-air" ? air.error : layer === "ground-air" ? ground.error : layer === "weather" ? weather.error : layer === "events" ? events.error : layer === "biodiversity" ? biodiversity.error : layer === "fire" ? fires.error : layer === "water" ? water.error : layer === "land" ? forest.error : "";
-  const dateField = layer === "events" ? "event_date" : layer === "fire" ? "detected_at" : layer === "water" ? "sampled_at" : layer === "land" ? "reference_period" : "observed_at";
+  const dateField = layer === "events" ? "event_date" : layer === "fire" ? "detected_at" : layer === "water" ? "sample_date" : layer === "land" ? "reference_period" : "observed_at";
   const heatPoints = useMemo(() => airRows.filter((r: Row) => Number.isFinite(Number(r.us_aqi))).map((r: Row) => [Number(r.latitude), Number(r.longitude), Math.max(.12, Math.min(1, Number(r.us_aqi) / 250))] as [number, number, number]), [airRows]);
   const dailyActivity = useMemo(() => {
     const counts = new Map<string, number>();
@@ -119,7 +119,7 @@ export default function MapAnalytics({ useData, useOpenAQ, setMeta }: Props) {
     if (layer === "weather") return <><b>{row.location_name || "Weather location"}</b><br/>Temperature: {row.temperature_c ?? "—"} °C<br/>Humidity: {row.relative_humidity_pct ?? "—"}%<br/>{stamp(row.observed_at)}</>;
     if (layer === "events") return <><b>{row.title || "Natural event"}</b><br/>{row.category || "Event"}<br/>{row.description || ""}<br/>{stamp(row.event_date)}{row.source_url && <><br/><a href={row.source_url} target="_blank" rel="noreferrer">Source ↗</a></>}</>;
     if (layer === "biodiversity") return <><b>{row.common_name || row.scientific_name || "Biodiversity occurrence"}</b><br/>{row.scientific_name || ""}<br/>{row.locality || "Locality not supplied"}<br/>{stamp(row.observed_at)}{row.source_url && <><br/><a href={row.source_url} target="_blank" rel="noreferrer">GBIF record ↗</a></>}</>;
-    if (layer === "water") return <><b>{row.station_name || row.waterbody_name || "CPCB sampling station"}</b><br/>{row.parameter_name}: {row.raw_value ?? "Value not supplied"} {row.unit ?? ""}<br/>{[row.district,row.state].filter(Boolean).join(", ")}<br/>Sampled: {stamp(row.sampled_at)}<br/><small>CPCB manual sample · {row.dataset_type}</small>{row.source_url && <><br/><a href={row.source_url} target="_blank" rel="noreferrer">Source CSV ↗</a></>}</>;
+    if (layer === "water") return <><b>{row.station_name || row.waterbody_name || "CPCB sampling station"}</b><br/>{row.parameter_name}: {row.raw_value ?? "Value not supplied"} {row.unit ?? ""}<br/>{[row.district,row.state].filter(Boolean).join(", ")}<br/>Sampled: {stamp(row.sample_date)}<br/><small>CPCB manual sample · {row.dataset_type}</small>{row.source_url && <><br/><a href={row.source_url} target="_blank" rel="noreferrer">Source CSV ↗</a></>}</>;
     return <><b>Satellite fire detection</b><br/>Confidence: {row.confidence ?? "Not supplied"}<br/>Fire radiative power: {row.frp ?? "Not supplied"}<br/>Satellite: {row.satellite || "Not supplied"}<br/>{stamp(row.detected_at)}<br/><small>NASA FIRMS detection · not ground confirmation</small></>;
   }
 

@@ -115,3 +115,46 @@
 .ma-forest-rank>small{font-size:9px;color:#c4d6bd;text-align:right}
 .ma-forest-source{font-size:9px;line-height:1.55;color:#a9bca9;margin:0;border-top:1px solid rgba(255,255,255,.14);padding-top:12px}
 @media(max-width:760px){.ma-range-static{width:100%}.ma-forest-view{padding:16px;gap:15px}.ma-forest-kpis{grid-template-columns:1fr}.ma-forest-kpis>div{padding:10px 12px}.ma-forest-kpis b{font-size:15px}.ma-forest-rank{grid-template-columns:16px minmax(75px,1fr) minmax(55px,.8fr) 62px;gap:6px}.ma-forest-rank>b{font-size:9px}.ma-forest-rank>small{font-size:8px}}
+
+
+/* Hybrid editorial intelligence refinement */
+.map-analytics-page{font-family:'DM Sans',system-ui,sans-serif;background:#f7f5ed;color:#1e2923}
+.ma-hero{background:radial-gradient(ellipse at 82% 12%,rgba(84,169,76,.18),transparent 36%),linear-gradient(115deg,#0b2b20 0%,#123d2c 62%,#173b2c 100%);padding-top:clamp(58px,7vw,96px);padding-bottom:62px}
+.ma-hero:after{inset:auto -5% -66% 45%;height:120%;border-color:rgba(210,232,199,.16);transform:rotate(-12deg)}
+.ma-kicker,.ma-workspace-heading>div>span,.ma-analytics-heading>div>span{letter-spacing:.15em}
+.ma-hero h1{font-family:'Cormorant Garamond',Georgia,serif;font-weight:600;line-height:.98;letter-spacing:-.035em}
+.ma-hero-copy>p{max-width:650px;font-size:13px;line-height:1.85}
+.ma-hero-aside{border-left-color:rgba(255,255,255,.24)}
+.ma-hero-aside b{font-family:'Cormorant Garamond',Georgia,serif;font-size:29px}
+.ma-workspace,.ma-analytics{width:min(1320px,calc(100% - 72px))}
+.ma-workspace{padding:68px 0 58px}
+.ma-workspace-heading,.ma-analytics-heading{margin-bottom:28px}
+.ma-workspace-heading h2,.ma-analytics-heading h2{font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(32px,3.5vw,46px);font-weight:600;letter-spacing:-.025em}
+.ma-range,.ma-range-static{font-family:'DM Sans',sans-serif}
+.ma-range select,.ma-range-static b{border-radius:3px;min-height:44px}
+.ma-layer-tabs{border-color:#d5ded1;background:#fffef9;box-shadow:0 12px 30px rgba(26,52,34,.035)}
+.ma-layer-tabs button{min-height:76px;padding:15px 17px;gap:13px}
+.ma-layer-tabs button b{font-size:11px;font-weight:700}
+.ma-layer-tabs button small{font-size:9px;line-height:1.45}
+.ma-layer-tabs button.active{background:#eaf0e6;box-shadow:inset 0 -3px #4e8655}
+.ma-map-grid{grid-template-columns:minmax(0,1fr) 330px;gap:14px}
+.ma-map-shell{border:1px solid #173b2f;box-shadow:0 16px 38px rgba(16,45,37,.08)}
+.ma-map-topline{height:60px;padding:0 19px}
+.ma-map-topline b{font-size:12px}
+.ma-map-canvas{height:620px}
+.ma-inspector{padding:24px 22px 20px;border-color:#d5ded1;box-shadow:0 12px 30px rgba(26,52,34,.035)}
+.ma-inspector h3{font-family:'Cormorant Garamond',Georgia,serif;font-size:26px;font-weight:600}
+.ma-inspector-metric b{font-family:'Cormorant Garamond',Georgia,serif;font-size:30px}
+.ma-coverage-note{background:#eef1e8;border-left:2px solid #86a77a}
+.ma-analytics{padding:14px 0 78px}
+.ma-analytics-heading>p{font-size:12px;line-height:1.8}
+.ma-activity-panel{padding:25px 26px;border-color:#d5ded1;box-shadow:0 12px 30px rgba(26,52,34,.035)}
+.ma-activity-title b{font-size:13px}
+.ma-activity-title>strong{font-family:'Cormorant Garamond',Georgia,serif;font-size:30px}
+.ma-integrity-note{background:#e9eee3;border:1px solid #d8e1d3;padding:17px 18px;margin-top:20px}
+.ma-integrity-note p{font-size:11px;line-height:1.8}
+.ma-map-count,.ma-map-legend{font-size:9px;backdrop-filter:blur(8px)}
+.ma-layer-tabs button:focus-visible,.ma-map-mode button:focus-visible{outline:3px solid #e99a42;outline-offset:2px;position:relative;z-index:1}
+@media(max-width:1050px){.ma-map-grid{grid-template-columns:minmax(0,1fr) 290px}.ma-workspace,.ma-analytics{width:92%}}
+@media(max-width:760px){.ma-workspace,.ma-analytics{width:calc(100% - 36px)}.ma-workspace{padding:48px 0 42px}.ma-hero{padding:52px 22px 42px}.ma-map-grid{grid-template-columns:1fr}.ma-map-canvas{height:470px}.ma-inspector{padding:20px}.ma-layer-tabs button{min-height:70px}.ma-analytics{padding-bottom:52px}.ma-activity-panel{padding:18px 14px}.ma-integrity-note{padding:14px;}}
+@media(max-width:430px){.ma-hero h1{font-size:43px}.ma-layer-tabs button{min-height:66px}.ma-map-canvas{height:410px}.ma-forest-kpis{grid-template-columns:1fr}.ma-forest-rank{grid-template-columns:16px minmax(70px,1fr) minmax(42px,.7fr) 58px;gap:5px}.ma-map-count{bottom:12px}.ma-map-legend{bottom:50px}}
