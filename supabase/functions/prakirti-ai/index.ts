@@ -60,11 +60,15 @@ async function buildContext() {
     readTable("natural_events", "title,category,event_status,event_date,latitude,longitude,source_id,source_url", "event_date"),
     readTable("biodiversity_observations", "scientific_name,common_name,kingdom,taxon_rank,observed_at,locality,basis_of_record,source_url", "observed_at", "gbif"),
     readTable("fire_detections", "detected_at,latitude,longitude,confidence,brightness,frp,satellite,country_code", "detected_at", "nasa_firms"),
-    readTable("water_quality_observations", "station_name,waterbody_name,state,district,sampled_at,parameter_name,value_numeric,value_text,unit,dataset_type,source_url", "sampled_at", "cpcb_nwdp"),\n    readTable("openaq_measurements", "location_external_id,parameter_name,parameter_units,value,observed_at,latitude,longitude,source_url", "observed_at"),\n    admin.from("openaq_locations").select("external_id,name,locality,country_code").eq("country_code", "IN").limit(120),
+    readTable("water_quality_observations", "station_name,waterbody_name,state,district,sampled_at,parameter_name,value_numeric,value_text,unit,dataset_type,source_url", "sampled_at", "cpcb_nwdp"),
+    readTable("openaq_measurements", "location_external_id,parameter_name,parameter_units,value,observed_at,latitude,longitude,source_url", "observed_at"),
+    admin.from("openaq_locations").select("external_id,name,locality,country_code").eq("country_code", "IN").limit(120),
     admin.from("forest_cover_assessments").select("state_ut,assessment_year,forest_cover_2023_km2,tree_cover_2023_km2,forest_tree_cover_2023_km2,forest_tree_cover_percent,forest_cover_change_km2,forest_tree_cover_change_km2,source_title,source_url,is_national_total").eq("is_national_total", true).maybeSingle(),
     admin.from("data_sources").select("id,name,provider_url,category,last_status,last_success_at,sync_frequency_minutes,enabled").eq("enabled", true).order("name"),
   ]);
-  const locationMap = new Map((groundLocations.data ?? []).map((row: any) => [String(row.external_id), { name: row.name, locality: row.locality }]));\n  if (groundAir.available) groundAir.records = groundAir.records.map((row: any) => ({ ...row, ...(locationMap.get(String(row.location_external_id)) ?? {}) }));\n  const sourceRows = sources.data ?? [];
+  const locationMap = new Map((groundLocations.data ?? []).map((row: any) => [String(row.external_id), { name: row.name, locality: row.locality }]));
+  if (groundAir.available) groundAir.records = groundAir.records.map((row: any) => ({ ...row, ...(locationMap.get(String(row.location_external_id)) ?? {}) }));
+  const sourceRows = sources.data ?? [];
   const citations = [
     { id: "open-meteo", label: "Open-Meteo · modelled air and weather", url: "https://open-meteo.com/", lastSync: sourceRows.find(s => s.id === "open_meteo")?.last_success_at ?? null },
     { id: "openaq", label: "OpenAQ · ground monitor measurements", url: "https://openaq.org/", lastSync: sourceRows.find(s => s.id === "openaq")?.last_success_at ?? null },
