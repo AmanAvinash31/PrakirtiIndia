@@ -16,6 +16,7 @@ import { call, cloud, local, date } from './data'
 import { initiatives } from './catalog'
 import { auth } from './auth'
 import { Cards } from './Features'
+const projectCategories = Array.from(new Set(initiatives.flatMap((p) => p.tags))).sort()
 export function Projects() {
   const { slug } = useParams(),
     [params, set] = useSearchParams()
@@ -192,7 +193,7 @@ function Registration({ kind }: { kind: (typeof actions)[number][0] }) {
     }
   }
   const choices = project
-    ? categories
+    ? projectCategories
     : volunteer
       ? ['Any local initiative', ...initiatives.map((p) => p.name)]
       : kind === 'report'
