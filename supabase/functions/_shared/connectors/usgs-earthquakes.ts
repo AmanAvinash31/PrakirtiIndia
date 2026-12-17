@@ -1,3 +1,5 @@
+import type { DataSourceConnector, ConnectorResult } from "./types.ts";
+
 /**
  * USGS earthquake feed connector.
  *
@@ -20,24 +22,11 @@ export type UsgsEarthquakeRecord = {
   updated_at: string;
 };
 
-export type UsgsConnectorResult = {
-  records: UsgsEarthquakeRecord[];
-  metadata: {
-    feed_url: string;
-    feed_feature_count: number;
-    india_region_record_count: number;
-    filtered_out_count: number;
-    latest_event_at: string | null;
-    empty_result: boolean;
-    geographic_filter: { south: number; north: number; west: number; east: number };
-  };
-};
-
 const SOURCE_ID = "usgs_earthquakes";
 const FEED_URL = "https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/all_week.geojson";
 const INDIA_BOUNDS = { south: 6, north: 38, west: 68, east: 98 };
 
-export async function fetchUsgsEarthquakeRecords(): Promise<UsgsConnectorResult> {
+async function fetchRecords(): Promise<ConnectorResult<UsgsEarthquakeRecord>> {
   const response = await fetch(FEED_URL, {
     headers: { Accept: "application/geo+json" },
     signal: AbortSignal.timeout(20000)
@@ -110,3 +99,9 @@ export async function fetchUsgsEarthquakeRecords(): Promise<UsgsConnectorResult>
     }
   };
 }
+
+
+export const usgsEarthquakeConnector: DataSourceConnector<UsgsEarthquakeRecord> = {
+  sourceId: SOURCE_ID,
+  fetch: fetchRecords
+};
