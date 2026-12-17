@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
     paths:
-      - ".github/workflows/unpack-source.yml"
+      - "Prakirti-Bharat-Environmental-Intelligence-V9.zip"
   workflow_dispatch:
 
 permissions:
@@ -28,10 +28,10 @@ jobs:
           unzip -q "$archive" -d /tmp/prakirti-v9
           source_dir="/tmp/prakirti-v9/prakirti-bharat"
           test -d "$source_dir"
+          rm -rf src public shared tests scripts server
+          rm -f package.json package-lock.json tsconfig.json vite.config.ts index.html README.md .env.example .gitignore vercel.json 404.html robots.txt sitemap.xml
           rsync -a --exclude='.git/' "$source_dir/" ./
-          # The connected GitHub App cannot push workflow-file changes.
-          # Keep the application source, but defer these workflow files for manual setup.
-          rm -f .github/workflows/data-sync.yml .github/workflows/pages.yml .github/workflows/tests.yml
+          rm -f .github/workflows/data-sync.yml .github/workflows/tests.yml
           rm -f "$archive"
       - name: Commit extracted source
         shell: bash
@@ -41,8 +41,8 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           if git diff --cached --quiet; then
-            echo "No source changes to commit."
+            echo "No source changes."
             exit 0
           fi
-          git commit -m "Extract Prakirti Bharat V9 source"
+          git commit -m "Use Prakirti Bharat V9 as the website base"
           git push
