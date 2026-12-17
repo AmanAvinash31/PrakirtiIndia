@@ -340,3 +340,94 @@ body { font-family: var(--pb-ui-sans); color: var(--pb-ui-ink); }
 @media (max-width: 959px) {
   .pb-nav-menu { display: none; }
 }
+
+
+/* v1.2 — public discovery, participation and editorial pages. */
+:where(.page-hero h1, .issues-intro-v2 h2, .projects-intro-v2 h2, .action-intro-v2 h2,
+  .action-forms-heading-v2 h2, .action-events-head-v2 h2, .about-manifesto-copy-v2 h2,
+  .about-method-v2 h2, .about-guardrails-v2 h2, .about-transparency-v2 h2, .about-faq-v2 h2,
+  .issues-closing-v2 h2) {
+  font-family: var(--pb-ui-serif) !important;
+  font-weight: 500;
+  letter-spacing: -.035em;
+  text-wrap: balance;
+}
+.page-hero h1 {
+  font-size: clamp(54px, 7vw, 96px) !important;
+  line-height: .94 !important;
+}
+:where(.issues-intro-v2, .projects-intro-v2, .action-intro-v2) h2 {
+  font-size: clamp(38px, 4.2vw, 56px) !important;
+  line-height: .98;
+}
+:where(.issue-card-v2, .project-card-v2, .action-path-v2, .action-event-card-v2,
+  .official-portal-card-v2, .about-pillars-v2 article, .content-panel) {
+  border-radius: 10px !important;
+  box-shadow: 0 8px 24px rgba(16, 39, 29, .045);
+}
+:where(.issue-card-v2, .project-card-v2, .action-path-v2, .action-event-card-v2,
+  .official-portal-card-v2, .about-pillars-v2 article) {
+  transition: transform .22s ease, box-shadow .22s ease, border-color .22s ease;
+}
+:where(.issue-card-v2, .project-card-v2, .action-path-v2, .action-event-card-v2,
+  .official-portal-card-v2, .about-pillars-v2 article):hover {
+  box-shadow: 0 16px 38px rgba(16, 39, 29, .09);
+}
+:where(.issue-card-v2 h3, .project-card-body-v2 h3, .action-path-v2 > b,
+  .action-event-info-v2 h3, .official-portal-card-v2 h3, .about-pillars-v2 h3) {
+  font-family: var(--pb-ui-serif) !important;
+  letter-spacing: -.02em;
+}
+:where(.projects-search-v2, .projects-control-v2, .projects-count-v2, .projects-live-v2) {
+  border-radius: 8px;
+}
+:where(.projects-search-v2 input, .action-forms-v2 input, .action-forms-v2 select,
+  .action-forms-v2 textarea, .ca-fields input, .ca-fields select, .ca-fields textarea) {
+  border-radius: 7px !important;
+  font-family: var(--pb-ui-sans);
+}
+:where(.issue-card-action, .projects-empty-v2 button, .action-path-v2, .about-contact-v2) {
+  transition: color .18s ease, background .18s ease, border-color .18s ease, transform .18s ease;
+}
+:where(.projects-integrity-v2, .resources-integrity-v2, .action-safety-v2,
+  .action-donation-v2, .integrity, .about-guardrails-v2, .about-transparency-v2) {
+  border-radius: 10px;
+}
+.about-method-v2 { border-radius: 10px; overflow: hidden; }
+.about-manifesto-v2 { border-radius: 10px; overflow: hidden; }
+.about-manifesto-image-v2 { min-height: 500px; }
+:where(.about-pillars-v2 article, .about-guardrail-list-v2 p) {
+  border-radius: 8px;
+}
+:where(.issue-card-v2, .project-card-v2, .action-path-v2, .official-portal-card-v2):focus-within {
+  outline: 2px solid #a9c77c;
+  outline-offset: 3px;
+}
+.content-panel { padding: clamp(22px, 4vw, 42px); }
+.pb-footer { margin-top: 0; }
+
+@media (max-width: 760px) {
+  .page-hero { min-height: 340px !important; padding: 70px 0 54px !important; }
+  .page-hero h1 { font-size: clamp(44px, 12vw, 64px) !important; line-height: .98 !important; }
+  .page-hero p { font-size: 13px !important; }
+  .page-hero + .section { padding-top: 44px !important; padding-bottom: 58px !important; }
+  .page-hero + .section > .wrap { width: calc(100% - 32px) !important; }
+  :where(.issues-grid-v2, .projects-grid-v2, .action-paths-v2, .action-event-grid-v2,
+    .official-portals-grid-v2, .about-pillars-v2) {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .about-manifesto-v2 { grid-template-columns: minmax(0, 1fr) !important; }
+  .about-manifesto-image-v2 { min-height: 320px !important; }
+  .about-manifesto-copy-v2 { padding: 26px !important; }
+  .about-method-v2 { grid-template-columns: minmax(0, 1fr) !important; gap: 26px; }
+  :where(.issues-intro-v2, .projects-intro-v2, .action-intro-v2,
+    .about-transparency-v2, .about-guardrails-v2, .about-faq-v2) {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 16px !important;
+  }
+  .action-forms-v2 { padding: 18px !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(.issue-card-v2, .project-card-v2, .action-path-v2, .action-event-card-v2,
+    .official-portal-card-v2, .about-pillars-v2 article) { transition: none !important; }
+}
