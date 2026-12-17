@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { Link, NavLink } from "react-router-dom";
 import { Leaf, Menu, X, ArrowUpRight, ChevronDown } from "lucide-react";
-export const NAV: [string, string][] = [["/", "Home"], ["/map/", "Map & Analytics"], ["/air-monitoring/", "Air Monitoring"], ["/forest-fires/", "Forest Fires"], ["/natural-calamities/", "Natural Calamities"], ["/event-trends/", "Event Trends"], ["/biodiversity/", "Biodiversity"], ["/water-monitoring/", "Water Monitoring"], ["/land-forests/", "Land & Forests"], ["/live-feeds/", "Live Feeds"], ["/insights/", "Insights"], ["/ai/", "AI Assistant"], ["/ai/", "AI Assistant"], ["/projects/", "Projects"], ["/resources/", "Resources"], ["/take-action/", "Take Action"], ["/about/", "About"]];
-const PRIMARY: [string, string][] = [["/map/", "Explore"], ["/insights/", "Insights"], ["/issues/", "Issues"], ["/take-action/", "Take action"], ["/about/", "About"]];
+export const NAV: [string, string][] = [["/", "Home"], ["/map/", "Map & Analytics"], ["/air-monitoring/", "Air Monitoring"], ["/forest-fires/", "Forest Fires"], ["/natural-calamities/", "Natural Calamities"], ["/event-trends/", "Event Trends"], ["/biodiversity/", "Biodiversity"], ["/water-monitoring/", "Water Monitoring"], ["/land-forests/", "Land & Forests"], ["/live-feeds/", "Live Feeds"], ["/insights/", "Insights"], ["/ai/", "AI Assistant"], ["/projects/", "Projects"], ["/resources/", "Resources"], ["/take-action/", "Take Action"], ["/about/", "About"]];
+const PRIMARY: [string, string][] = [["/map/", "Explore"], ["/insights/", "Insights"], ["/ai/", "AI Assistant"], ["/issues/", "Issues"], ["/take-action/", "Take action"], ["/about/", "About"]];
 export function PBHeader() {
   const [open, setOpen] = useState(false);
   const [monitorOpen, setMonitorOpen] = useState(false);
