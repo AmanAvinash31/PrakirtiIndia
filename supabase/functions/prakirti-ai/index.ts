@@ -54,17 +54,17 @@ async function readTable(table: string, columns: string, dateField: string, sour
   return { table, count: count ?? data?.length ?? 0, records: data ?? [], available: true };
 }
 async function buildContext() {
-  const [air, weather, events, biodiversity, fires, water, forest, sources] = await Promise.all([
+  const [air, weather, events, biodiversity, fires, water, groundAir, groundLocations, forest, sources] = await Promise.all([
     readTable("air_quality_readings", "location_name,observed_at,us_aqi,pm2_5,pm10,latitude,longitude", "observed_at", "open_meteo"),
     readTable("weather_readings", "location_name,observed_at,temperature_c,relative_humidity_pct,precipitation_mm,wind_speed_kmh", "observed_at", "open_meteo"),
     readTable("natural_events", "title,category,event_status,event_date,latitude,longitude,source_id,source_url", "event_date"),
     readTable("biodiversity_observations", "scientific_name,common_name,kingdom,taxon_rank,observed_at,locality,basis_of_record,source_url", "observed_at", "gbif"),
     readTable("fire_detections", "detected_at,latitude,longitude,confidence,brightness,frp,satellite,country_code", "detected_at", "nasa_firms"),
-    readTable("water_quality_observations", "station_name,waterbody_name,state,district,sampled_at,parameter_name,value_numeric,value_text,unit,dataset_type,source_url", "sampled_at", "cpcb_nwdp"),
+    readTable("water_quality_observations", "station_name,waterbody_name,state,district,sampled_at,parameter_name,value_numeric,value_text,unit,dataset_type,source_url", "sampled_at", "cpcb_nwdp"),\n    readTable("openaq_measurements", "location_external_id,parameter_name,parameter_units,value,observed_at,latitude,longitude,source_url", "observed_at"),\n    admin.from("openaq_locations").select("external_id,name,locality,country_code").eq("country_code", "IN").limit(120),
     admin.from("forest_cover_assessments").select("state_ut,assessment_year,forest_cover_2023_km2,tree_cover_2023_km2,forest_tree_cover_2023_km2,forest_tree_cover_percent,forest_cover_change_km2,forest_tree_cover_change_km2,source_title,source_url,is_national_total").eq("is_national_total", true).maybeSingle(),
     admin.from("data_sources").select("id,name,provider_url,category,last_status,last_success_at,sync_frequency_minutes,enabled").eq("enabled", true).order("name"),
   ]);
-  const sourceRows = sources.data ?? [];
+  const locationMap = new Map((groundLocations.data ?? []).map((row: any) => [String(row.external_id), { name: row.name, locality: row.locality }]));\n  if (groundAir.available) groundAir.records = groundAir.records.map((row: any) => ({ ...row, ...(locationMap.get(String(row.location_external_id)) ?? {}) }));\n  const sourceRows = sources.data ?? [];
   const citations = [
     { id: "open-meteo", label: "Open-Meteo · modelled air and weather", url: "https://open-meteo.com/", lastSync: sourceRows.find(s => s.id === "open_meteo")?.last_success_at ?? null },
     { id: "openaq", label: "OpenAQ · ground monitor measurements", url: "https://openaq.org/", lastSync: sourceRows.find(s => s.id === "openaq")?.last_success_at ?? null },
@@ -80,7 +80,7 @@ async function buildContext() {
     note: "Counts are current database row counts for each selected table. Samples are the latest eight records by the stated observation/sample date. These are not necessarily national totals.",
     datasets: {
       modelled_air: air, weather, natural_events: events, biodiversity, satellite_fire_detections: fires,
-      manual_surface_water_samples: water,
+      ground_monitor_measurements: groundAir,\n      manual_surface_water_samples: water,
       forest_cover_assessment: forest.error ? { available: false } : { available: true, record: forest.data },
     },
     source_registry: sourceRows.map(s => ({ id: s.id, name: s.name, status: s.last_status, last_success_at: s.last_success_at, cadence_minutes: s.sync_frequency_minutes })),
