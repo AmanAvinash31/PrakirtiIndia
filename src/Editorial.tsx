@@ -1,16 +1,28 @@
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, ArrowUpRight } from 'lucide-react'
 import { Cards } from './Features'
 import { Heading, More, photo } from './common'
 import { stories } from './catalog'
+import { auth } from './auth'
+import { cloud } from './data'
 import { links } from './data'
 import { Missing } from './Community'
 import MapPanel, { type Layer } from './MapPanel'
 import photos from './photos.json'
 export function Insights() {
   const { slug } = useParams()
+  const [items, setItems] = useState(stories)
+  useEffect(() => {
+    if (!cloud) return
+    let active = true
+    void auth.from('pb_insights').select('record').order('published_at', { ascending: false }).then(({ data, error }) => {
+      if (active && !error && data?.length) setItems(data.map((row) => row.record as (typeof stories)[number]))
+    })
+    return () => { active = false }
+  }, [])
   if (slug) {
-    const s = stories.find((s) => s.id === slug)
+    const s = items.find((s) => s.id === slug)
     if (!s) return <Missing />
     return (
       <article className="wrap article content">
@@ -54,14 +66,14 @@ export function Insights() {
           <img src={photo('hills')} alt="Tea plantations in Kerala" />
           <div>
             <p className="eyebrow">Land & forests</p>
-            <h2>{stories[0].headline}</h2>
-            <p>{stories[0].intro}</p>
+            <h2>{items[0].headline}</h2>
+            <p>{items[0].intro}</p>
             <span className="more">
               Read the story <ArrowUpRight size={17} />
             </span>
           </div>
         </Link>
-        <Cards items={stories.slice(1)} />
+        <Cards items={items.slice(1)} />
       </div>
     </div>
   )
