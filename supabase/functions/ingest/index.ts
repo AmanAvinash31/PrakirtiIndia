@@ -1,7 +1,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.118.0'
-import { ingest } from '../../../shared/ingest.ts'
-import { type Provider, providers } from '../../../shared/domain.ts'
-import { submission, decodeImage, decision, receipt } from '../../../shared/submissions.ts'
+import { ingest } from './_shared/ingest.ts'
+import { type Provider, providers } from './_shared/domain.ts'
+import { submission, decodeImage, decision, receipt } from './_shared/submissions.ts'
 const env = (s: string) => Deno.env.get(s) || ''
 const db = createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY'), {
   auth: { persistSession: false, autoRefreshToken: false },
