@@ -1,29 +1,13 @@
 import { usgsEarthquakeConnector } from "../_shared/connectors/usgs-earthquakes.ts";
 import { nasaEonetConnector } from "../_shared/connectors/nasa-eonet.ts";
 import { gbifConnector } from "../_shared/connectors/gbif.ts";
+import { openMeteoConnector } from "../_shared/connectors/open-meteo.ts";
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
 const PUBLISHABLE_KEY = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
 const encoder = new TextEncoder();
-
-const CITIES = [
-  { id:"delhi", name:"Delhi", lat:28.6139, lon:77.2090 },
-  { id:"mumbai", name:"Mumbai", lat:19.0760, lon:72.8777 },
-  { id:"kolkata", name:"Kolkata", lat:22.5726, lon:88.3639 },
-  { id:"chennai", name:"Chennai", lat:13.0827, lon:80.2707 },
-  { id:"bengaluru", name:"Bengaluru", lat:12.9716, lon:77.5946 },
-  { id:"hyderabad", name:"Hyderabad", lat:17.3850, lon:78.4867 },
-  { id:"pune", name:"Pune", lat:18.5204, lon:73.8567 },
-  { id:"ahmedabad", name:"Ahmedabad", lat:23.0225, lon:72.5714 },
-  { id:"jaipur", name:"Jaipur", lat:26.9124, lon:75.7873 },
-  { id:"lucknow", name:"Lucknow", lat:26.8467, lon:80.9462 },
-  { id:"bhopal", name:"Bhopal", lat:23.2599, lon:77.4126 },
-  { id:"kochi", name:"Kochi", lat:9.9312, lon:76.2673 },
-  { id:"guwahati", name:"Guwahati", lat:26.1445, lon:91.7362 },
-  { id:"srinagar", name:"Srinagar", lat:34.0837, lon:74.7973 }
-];
 
 function json(data: unknown, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: { "content-type":"application/json", "access-control-allow-origin":"*", "access-control-allow-headers":"authorization, x-client-info, apikey, content-type, x-cron-secret" } });
@@ -88,28 +72,26 @@ async function markSourceSkipped(source_id:string,reason:string) {
   await db(`data_sources?id=eq.${source_id}`,{method:"PATCH",body:JSON.stringify({last_status:"skipped",last_error:reason,updated_at:new Date().toISOString()})});
 }
 async function syncOpenMeteo() {
-  const source="open_meteo"; await registerSource(source,"Open-Meteo Air Quality & Weather","https://open-meteo.com/","air_quality_weather");
-  const gate=await shouldRun(source); if(gate) return {source,status:"skipped",reason:gate};
-  const run=await logStart(source); let fetched=0,inserted=0;
+  const source=openMeteoConnector.sourceId;
+  await registerSource(source,"Open-Meteo Air Quality & Weather","https://open-meteo.com/","air_quality_weather");
+  const gate=await shouldRun(source);
+  if(gate) return {source,status:"skipped",reason:gate};
+  const run=await logStart(source);
+  let fetched=0,inserted=0;
   try {
-    const airRows:Record<string,unknown>[]=[]; const weatherRows:Record<string,unknown>[]=[];
-    for (const c of CITIES) {
-      const [airRes,weatherRes]=await Promise.all([
-        fetch(`https://air-quality-api.open-meteo.com/v1/air-quality?latitude=${c.lat}&longitude=${c.lon}&current=european_aqi,us_aqi,pm2_5,pm10,carbon_monoxide,nitrogen_dioxide,sulphur_dioxide,ozone&timezone=UTC`),
-        fetch(`https://api.open-meteo.com/v1/forecast?latitude=${c.lat}&longitude=${c.lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,wind_speed_10m,wind_direction_10m,weather_code&timezone=UTC`)
-      ]);
-      if(!airRes.ok) throw new Error(`Open-Meteo air quality failed for ${c.name}: ${airRes.status}`);
-      if(!weatherRes.ok) throw new Error(`Open-Meteo weather failed for ${c.name}: ${weatherRes.status}`);
-      const a=await airRes.json(), w=await weatherRes.json();
-      if(a.current) airRows.push({source_id:source,location_id:c.id,location_name:c.name,country_code:"IN",latitude:c.lat,longitude:c.lon,observed_at:new Date(a.current.time).toISOString(),european_aqi:a.current.european_aqi,us_aqi:a.current.us_aqi,pm2_5:a.current.pm2_5,pm10:a.current.pm10,carbon_monoxide:a.current.carbon_monoxide,nitrogen_dioxide:a.current.nitrogen_dioxide,sulphur_dioxide:a.current.sulphur_dioxide,ozone:a.current.ozone});
-      if(w.current) weatherRows.push({source_id:source,location_id:c.id,location_name:c.name,country_code:"IN",latitude:c.lat,longitude:c.lon,observed_at:new Date(w.current.time).toISOString(),temperature_c:w.current.temperature_2m,relative_humidity_pct:w.current.relative_humidity_2m,apparent_temperature_c:w.current.apparent_temperature,precipitation_mm:w.current.precipitation,wind_speed_kmh:w.current.wind_speed_10m,wind_direction_deg:w.current.wind_direction_10m,weather_code:w.current.weather_code});
-    }
-    fetched=airRows.length+weatherRows.length;
+    const {records,metadata}=await openMeteoConnector.fetch();
+    const airRows=records.filter(record=>record.table==="air_quality_readings").map(record=>record.row);
+    const weatherRows=records.filter(record=>record.table==="weather_readings").map(record=>record.row);
+    fetched=records.length;
     inserted=await upsert("air_quality_readings",airRows,"source_id,location_id,observed_at");
     inserted+=await upsert("weather_readings",weatherRows,"source_id,location_id,observed_at");
-    await logFinish(run,source,"success",fetched,inserted);
-    return {source,status:"success",fetched,inserted};
-  } catch(e) { const msg=String(e); await logFinish(run,source,"failed",fetched,inserted,msg); throw e; }
+    await logFinish(run,source,"success",fetched,inserted,undefined,metadata);
+    return {source,status:"success",fetched,inserted,metadata};
+  } catch(e) {
+    const msg=String(e);
+    await logFinish(run,source,"failed",fetched,inserted,msg);
+    throw e;
+  }
 }
 async function syncEonet() {
   const source=nasaEonetConnector.sourceId;
