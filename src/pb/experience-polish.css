@@ -255,3 +255,39 @@ select:focus-visible, textarea:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   *, *:before, *:after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* Insights — editorial intelligence workspace refinement */
+.insights-command{background:#f5f3eb;color:#1b3024}
+.insights-command .insights-hero-v2{position:relative;overflow:hidden;background:linear-gradient(112deg,#102f23 0%,#1b4933 62%,#315b40 100%);padding:clamp(52px,7vw,88px) 0 clamp(42px,5vw,64px)}
+.insights-command .insights-hero-v2:after{content:"";position:absolute;right:-7%;top:-46%;width:min(48vw,560px);aspect-ratio:1;border:1px solid #ffffff18;border-radius:50%;box-shadow:0 0 0 42px #ffffff08,0 0 0 84px #ffffff05;pointer-events:none}
+.insights-command .insights-hero-v2>*{position:relative;z-index:1}
+.insights-command .insights-hero-v2 h1{font:400 clamp(43px,6vw,76px)/.98 var(--ux-serif);letter-spacing:-.04em;text-wrap:balance}
+.insights-command .insights-hero-v2 h1 em{color:#c9dfaa}
+.insights-command .insights-hero-v2 p{max-width:62ch;line-height:1.9}
+.insights-command .insights-content-v2{padding-top:clamp(30px,4vw,52px)}
+.insights-command .insights-section-heading h2,.insights-command .insights-records-head h2{font:400 clamp(32px,4.5vw,54px)/1.02 var(--ux-serif);letter-spacing:-.035em;text-wrap:balance}
+.insights-command .insights-section-heading>p{max-width:58ch;line-height:1.85}
+.insights-command .insight-metric{background:#fbfaf5;border-radius:3px;box-shadow:0 8px 24px rgba(20,47,31,.035);transition:transform .18s ease,border-color .18s ease}
+.insights-command .insight-metric:hover{transform:translateY(-2px);border-color:#b8c9b4}
+.insights-command .insight-metric strong{letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.insights-command .atlas-workspace{background:#edf0e8;border-radius:4px;box-shadow:0 12px 34px rgba(20,47,31,.045)}
+.insights-command .atlas-map-frame{border:1px solid #d8e0d5}
+.insights-command .atlas-layer-switch button,.insights-command .atlas-view-switch button{border-radius:3px;transition:background .16s ease,border-color .16s ease}
+.insights-command .atlas-layer-switch button:hover,.insights-command .atlas-view-switch button:hover{border-color:#8da98a}
+.insights-command .fieldnote-card,.insights-command .insights-evidence-card,.insights-command .source-health-card{border-radius:3px;box-shadow:0 8px 26px rgba(20,47,31,.035)}
+.insights-command .fieldnote-card{transition:transform .18s ease,box-shadow .18s ease}
+.insights-command .fieldnote-card:hover{transform:translateY(-2px);box-shadow:0 14px 32px rgba(20,47,31,.08)}
+.insights-command .insights-evidence-card{background:#fbfaf5}
+.insights-command .insights-evidence-caveat{border-left:3px solid #9caf86}
+.insights-command .source-health-card{background:#fbfaf5}
+.insights-command .insights-table-shell{overflow-x:auto;border:1px solid #dfe5dc;background:#fbfaf5;box-shadow:0 8px 26px rgba(20,47,31,.035)}
+.insights-command .insights-table{min-width:760px}
+.insights-command .insights-table thead th{position:sticky;top:0;z-index:1}
+.insights-command .insights-table tbody tr{transition:background .15s ease}
+.insights-command .insights-table tbody tr:hover{background:#eef2e9}
+.insights-command .insights-table a{color:#315f43;text-decoration:underline;text-underline-offset:3px}
+.insights-command .insights-trust{border-left:3px solid #8ba77e;border-radius:2px}
+.insights-command :where(a,button,input,select,textarea):focus-visible{outline:3px solid #bd965d!important;outline-offset:3px}
+@media(max-width:760px){.insights-command .insights-hero-v2:after{right:-28%;top:-18%;width:76vw}.insights-command .insights-content-v2{padding-top:24px}.insights-command .insights-section-heading h2,.insights-command .insights-records-head h2{font-size:39px}}
+@media(max-width:480px){.insights-command .insights-hero-v2:after{right:-40%;top:-8%;width:90vw}.insights-command .insights-table-shell{margin-inline:-2px}}
+@media(prefers-reduced-motion:reduce){.insights-command *{transition:none!important;scroll-behavior:auto!important}}
