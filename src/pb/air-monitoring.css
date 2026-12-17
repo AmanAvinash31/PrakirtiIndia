@@ -50,3 +50,44 @@
 @media(max-width:900px){.am-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.am-map-layout{grid-template-columns:1fr}.am-map-note{min-height:200px}.am-analysis-grid{grid-template-columns:1fr}}
 @media(max-width:640px){.am-hero{grid-template-columns:1fr;padding:42px 6% 36px;gap:25px}.am-hero h1{font-size:clamp(37px,10vw,51px)}.am-hero-aside{border-left:0;border-top:1px solid rgba(255,255,255,.2);padding:17px 0 0}.am-content{width:88%;padding:42px 0}.am-heading,.am-section-head,.am-records-head{align-items:flex-start;flex-direction:column}.am-heading>label{width:100%}.am-metrics{grid-template-columns:1fr 1fr;gap:8px}.am-metrics article{padding:13px}.am-metrics article>b{font-size:28px}.am-section-head{gap:14px}.am-map-shell{height:420px}.am-switch{width:100%}.am-switch button{flex:1}.am-panel{padding:17px 14px}.am-panel-head{flex-direction:column}.am-panel-head>label{width:100%}.am-chart{margin-left:-14px;margin-right:-14px}.am-bottom{align-items:flex-start;flex-direction:column}.am-records-head>span{margin-top:-5px}}
 @media(prefers-reduced-motion:reduce){.air-monitor-page *{scroll-behavior:auto!important}}
+
+
+/* Hybrid editorial intelligence refinement */
+.air-monitor-page{font-family:'DM Sans',system-ui,sans-serif;background:#f7f5ed;color:#1e2923}
+.am-hero{background:radial-gradient(ellipse at 85% 8%,rgba(84,169,76,.18),transparent 36%),linear-gradient(115deg,#0b2b20 0%,#123d2c 65%,#173b2c 100%);padding-top:clamp(58px,7vw,96px);padding-bottom:62px}
+.am-hero:after{width:760px;height:760px;right:-220px;bottom:-570px;border-color:rgba(226,239,217,.16)}
+.am-hero h1{font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(50px,6.2vw,82px);font-weight:600;line-height:.98;letter-spacing:-.035em}
+.am-hero-copy>p{max-width:650px;font-size:13px;line-height:1.85}
+.am-hero-aside b{font-family:'Cormorant Garamond',Georgia,serif;font-size:28px}
+.am-content{width:min(1320px,calc(100% - 72px));padding:68px 0 78px}
+.am-heading,.am-section-head,.am-panel-head,.am-records-head{margin-bottom:26px}
+.am-heading h2,.am-section-head h2,.am-panel-head h2,.am-records-head h2{font-family:'Cormorant Garamond',Georgia,serif;font-size:clamp(32px,3.5vw,45px);font-weight:600;letter-spacing:-.025em}
+.am-metrics{gap:13px;margin:27px 0 48px}
+.am-metrics article{background:#fffef9;border-color:#d9e1d5;padding:21px 20px 18px;box-shadow:0 10px 28px rgba(26,52,34,.025)}
+.am-metrics article>b{font-family:'Cormorant Garamond',Georgia,serif;font-size:40px;font-weight:600}
+.am-metrics article>b.am-metric-date{font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600}
+.am-band{border-radius:30px;padding:5px 9px;font-weight:700;letter-spacing:.02em}
+.am-map-section{padding:38px 0 48px}
+.am-map-shell{height:560px;border-color:#d1dbce;box-shadow:0 14px 34px rgba(25,51,33,.06)}
+.am-map-note{background:#e9eee3;border:1px solid #d8e1d4;padding:26px 22px}
+.am-map-note h3{font-family:'Cormorant Garamond',Georgia,serif;font-size:27px;font-weight:600}
+.am-map-note>div b{font-family:'Cormorant Garamond',Georgia,serif;font-size:38px}
+.am-switch{border-radius:30px;overflow:hidden}
+.am-switch button{padding:10px 15px;font-family:'DM Sans',sans-serif;font-weight:600}
+.am-switch button.active{background:#176b3a;color:#fff;box-shadow:none}
+.am-analysis-grid{gap:16px;margin-bottom:48px}
+.am-panel{border-color:#d9e1d5;box-shadow:0 10px 28px rgba(26,52,34,.025);padding:25px 24px 20px}
+.am-panel-head h2{font-size:28px}
+.am-records{padding-top:38px}
+.am-table-wrap{border-color:#d9e1d5}
+.am-table-wrap th{background:#e9eee3;color:#627363}
+.am-table-wrap td{padding:13px}
+.am-integrity{background:#e9eee3;border:1px solid #d8e1d4;padding:20px 22px;margin-top:28px}
+.am-integrity b{font-family:'Cormorant Garamond',Georgia,serif;font-size:20px;font-weight:600}
+.am-integrity p{font-size:10px;line-height:1.8}
+.am-bottom{padding-top:20px}
+.am-bottom a{font-weight:700}
+.air-monitor-page button:focus-visible,.air-monitor-page a:focus-visible,.air-monitor-page select:focus-visible{outline:3px solid #e99a42;outline-offset:3px}
+@media(max-width:900px){.am-content{width:92%}}
+@media(max-width:640px){.am-hero{padding:52px 22px 42px}.am-hero h1{font-size:clamp(47px,12vw,64px)}.am-content{width:calc(100% - 36px);padding:48px 0 54px}.am-metrics{gap:9px}.am-metrics article{padding:15px 13px}.am-metrics article>b{font-size:32px}.am-map-shell{height:430px}.am-map-note{padding:20px}.am-panel{padding:18px 14px}.am-integrity{padding:16px}}
+@media(prefers-reduced-motion:reduce){.air-monitor-page *{transition:none!important;animation:none!important}}
