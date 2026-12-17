@@ -40,7 +40,7 @@ export function PBFooter() {
     <div role="contentinfo" className="pb-footer"><div className="pb-wrap">
       <div className="pb-fgrid">
         <div><div className="pb-brand"><span className="pb-brand-name">prakriti</span><small>BHARAT</small></div><p>A clearer view of India's environment, and a practical way to be part of its future.</p></div>
-        <div><b>Explore</b>{NAV.slice(1, 11).map(([p, t]) => <Link key={p} to={p}>{t}</Link>)}</div>
+        <div><b>Explore</b>{NAV.slice(1, 12).map(([p, t]) => <Link key={p} to={p}>{t}</Link>)}</div>
         <div><b>Take part</b><Link to="/take-action/">Volunteer and report</Link><Link to="/projects/">Projects</Link><Link to="/resources/">Resources</Link><Link to="/volunteer-safety/">Volunteer safety</Link><a href="mailto:hello@prakirtibharat.org">Contact</a></div>
         <div><b>Transparency</b><Link to="/privacy/">Privacy</Link><Link to="/terms/">Terms</Link><Link to="/data-requests/">Data requests</Link></div>
       </div>
