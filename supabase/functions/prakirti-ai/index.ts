@@ -43,9 +43,10 @@ async function applyRateLimit(ip: string): Promise<boolean> {
   return data === true;
 }
 
-async function readTable(table: string, columns: string, dateField: string, sourceId?: string) {
+async function readTable(table: string, columns: string, dateField: string, sourceId?: string, indiaBounds = false) {
   let query = admin.from(table).select(columns, { count: "exact" }).order(dateField, { ascending: false, nullsFirst: false }).limit(8);
   if (sourceId) query = query.eq("source_id", sourceId);
+  if (indiaBounds) query = query.gte("latitude", 6).lte("latitude", 38).gte("longitude", 68).lte("longitude", 98);
   const { data, count, error } = await query;
   if (error) {
     console.error("AI context query failed", table, error.message);
@@ -57,7 +58,7 @@ async function buildContext() {
   const [air, weather, events, biodiversity, fires, water, groundAir, groundLocations, forest, sources] = await Promise.all([
     readTable("air_quality_readings", "location_name,observed_at,us_aqi,pm2_5,pm10,latitude,longitude", "observed_at", "open_meteo"),
     readTable("weather_readings", "location_name,observed_at,temperature_c,relative_humidity_pct,precipitation_mm,wind_speed_kmh", "observed_at", "open_meteo"),
-    readTable("natural_events", "title,category,event_status,event_date,latitude,longitude,source_id,source_url", "event_date"),
+    readTable("natural_events", "title,category,event_status,event_date,latitude,longitude,source_id,source_url", "event_date", undefined, true),
     readTable("biodiversity_observations", "scientific_name,common_name,kingdom,taxon_rank,observed_at,locality,basis_of_record,source_url", "observed_at", "gbif"),
     readTable("fire_detections", "detected_at,latitude,longitude,confidence,brightness,frp,satellite,country_code", "detected_at", "nasa_firms"),
     readTable("water_quality_observations", "station_name,waterbody_name,state,district,sampled_at,parameter_name,value_numeric,value_text,unit,dataset_type,source_url", "sampled_at", "cpcb_nwdp"),
@@ -81,7 +82,7 @@ async function buildContext() {
   ];
   return {
     snapshot_at: new Date().toISOString(),
-    note: "Counts are current database row counts for each selected table. Samples are the latest eight records by the stated observation/sample date. These are not necessarily national totals.",
+    note: "Counts are current database row counts for each selected table. Samples are the latest eight records by the stated observation/sample date. Natural-event records are limited to geolocated points inside the India bounding box (6–38 N, 68–98 E). These are not necessarily national totals.",
     datasets: {
       modelled_air: air, weather, natural_events: events, biodiversity, satellite_fire_detections: fires,
       ground_monitor_measurements: groundAir,
