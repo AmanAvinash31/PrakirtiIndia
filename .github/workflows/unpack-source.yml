@@ -4,6 +4,7 @@ on:
     branches: [main]
     paths:
       - "Prakirti-Bharat-Connected.zip"
+      - ".github/workflows/unpack-source.yml"
   workflow_dispatch:
 permissions:
   contents: write
@@ -30,7 +31,7 @@ jobs:
           rm -rf src public shared tests scripts server admin assets data docs
           rm -f 404.html robots.txt sitemap.xml
           rm -f package.json package-lock.json tsconfig.json vite.config.ts index.html README.md .env.example .gitignore vercel.json
-          rsync -a --delete --exclude='.git/' --exclude='supabase/' --exclude='CNAME' --exclude='LICENSE' "$source_dir/" ./
+          rsync -a --delete --exclude='.git/' --exclude='.github/workflows/' --exclude='supabase/' --exclude='CNAME' --exclude='LICENSE' "$source_dir/" ./
           mkdir -p supabase/migrations supabase/functions/ingest
           cp "$source_dir/supabase/migrations/20261217183108_prakirti_bharat_v2_core_schema.sql" supabase/migrations/
           cp "$source_dir/supabase/migrations/20261217183321_prakirti_v2_foreign_key_indexes.sql" supabase/migrations/
