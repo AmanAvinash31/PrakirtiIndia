@@ -70,14 +70,14 @@ async function buildContext() {
   if (groundAir.available) groundAir.records = groundAir.records.map((row: any) => ({ ...row, ...(locationMap.get(String(row.location_external_id)) ?? {}) }));
   const sourceRows = sources.data ?? [];
   const citations = [
-    { id: "open-meteo", label: "Open-Meteo · modelled air and weather", url: "https://open-meteo.com/", lastSync: sourceRows.find(s => s.id === "open_meteo")?.last_success_at ?? null },
-    { id: "openaq", label: "OpenAQ · ground monitor measurements", url: "https://openaq.org/", lastSync: sourceRows.find(s => s.id === "openaq")?.last_success_at ?? null },
-    { id: "eonet", label: "NASA EONET · natural event records", url: "https://eonet.gsfc.nasa.gov/", lastSync: sourceRows.find(s => s.id === "nasa_eonet")?.last_success_at ?? null },
-    { id: "usgs", label: "USGS · earthquake event feed", url: "https://earthquake.usgs.gov/", lastSync: sourceRows.find(s => s.id === "usgs_earthquakes")?.last_success_at ?? null },
-    { id: "firms", label: "NASA FIRMS · satellite thermal detections", url: "https://firms.modaps.eosdis.nasa.gov/", lastSync: sourceRows.find(s => s.id === "nasa_firms")?.last_success_at ?? null },
-    { id: "gbif", label: "GBIF · biodiversity occurrence records", url: "https://www.gbif.org/", lastSync: sourceRows.find(s => s.id === "gbif")?.last_success_at ?? null },
-    { id: "cpcb", label: "CPCB · National Water Data Portal", url: "https://nwdp.nwic.gov.in/en/organization/cpcb", lastSync: sourceRows.find(s => s.id === "cpcb_nwdp")?.last_success_at ?? null },
-    { id: "fsi", label: "Forest Survey of India · ISFR 2023", url: "https://fsi.nic.in/forest-report-2023", lastSync: null },
+    { number: 1, id: "open-meteo", label: "Open-Meteo · modelled air and weather", url: "https://open-meteo.com/", lastSync: sourceRows.find(s => s.id === "open_meteo")?.last_success_at ?? null },
+    { number: 2, id: "openaq", label: "OpenAQ · ground monitor measurements", url: "https://openaq.org/", lastSync: sourceRows.find(s => s.id === "openaq")?.last_success_at ?? null },
+    { number: 3, id: "eonet", label: "NASA EONET · natural event records", url: "https://eonet.gsfc.nasa.gov/", lastSync: sourceRows.find(s => s.id === "nasa_eonet")?.last_success_at ?? null },
+    { number: 4, id: "usgs", label: "USGS · earthquake event feed", url: "https://earthquake.usgs.gov/", lastSync: sourceRows.find(s => s.id === "usgs_earthquakes")?.last_success_at ?? null },
+    { number: 5, id: "firms", label: "NASA FIRMS · satellite thermal detections", url: "https://firms.modaps.eosdis.nasa.gov/", lastSync: sourceRows.find(s => s.id === "nasa_firms")?.last_success_at ?? null },
+    { number: 6, id: "gbif", label: "GBIF · biodiversity occurrence records", url: "https://www.gbif.org/", lastSync: sourceRows.find(s => s.id === "gbif")?.last_success_at ?? null },
+    { number: 7, id: "cpcb", label: "CPCB · National Water Data Portal", url: "https://nwdp.nwic.gov.in/en/organization/cpcb", lastSync: sourceRows.find(s => s.id === "cpcb_nwdp")?.last_success_at ?? null },
+    { number: 8, id: "fsi", label: "Forest Survey of India · ISFR 2023", url: "https://fsi.nic.in/forest-report-2023", lastSync: null },
   ];
   return {
     snapshot_at: new Date().toISOString(),
