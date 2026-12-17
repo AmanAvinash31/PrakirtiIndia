@@ -53,3 +53,5 @@ test('PostgreSQL migration and PostGIS with actual archived data', async () => {
 })
 
 // Exercise the latest Supabase-backed content integration in the production build.
+
+// Validate the latest production integration changes.
