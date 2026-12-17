@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { Activity, ArrowUpRight, Bot, CheckCircle2, Clock3, Database, Leaf, LoaderCircle, Send, ShieldCheck, Sparkles, Wind, XCircle } from "lucide-react";
 import { Link } from "react-router-dom";
@@ -20,6 +20,7 @@ function formatTime(value?: string | null) {
 }
 
 export default function AIIntelligence({ setMeta }: { setMeta: () => void }) {
+  useEffect(() => { setMeta(); }, [setMeta]);
   const [messages, setMessages] = useState<Message[]>([{
     role: "assistant",
     content: "Namaste. I’m Prakirti AI. Ask me about environmental observations, recorded events, air quality, biodiversity, water samples or forest-cover assessments. I’ll use the data currently available in Prakirti Bharat and tell you when the evidence is incomplete.",
