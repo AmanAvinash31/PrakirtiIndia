@@ -20,7 +20,7 @@ export default function HomeV2({ useData, setMeta }: { useData: any; useOpenAQ?:
   const weather = useData("weather_readings");
   const events = useData("natural_events", "event_date");
   const bio = useData("biodiversity_observations");
-  const water = useData("water_quality_observations", "sample_date");
+  const water = useData("water_quality_observations", "sampled_at");
   const forest = useData("forest_cover_assessments", "forest_cover_2023_km2", 100);
   const fires = useData("fire_detections", "detected_at");
   const airPoints: Row[] = air.data.filter((row: Row) =>
@@ -60,6 +60,19 @@ export default function HomeV2({ useData, setMeta }: { useData: any; useOpenAQ?:
           <p>Understand the changing landscapes, ecosystems and environmental signals shaping our future — through trusted data and human stories.</p>
           <div className="pe-hero-actions"><Link to="/map/">Explore environmental intelligence <ArrowRight size={16}/></Link><Link className="pe-text-link" to="/insights/">Discover the stories <ArrowUpRight size={15}/></Link></div>
         </div>
+        <aside className="pe-hero-sidecar" aria-label="Environmental intelligence snapshot">
+          <div className="pe-sidecar-top"><span><Activity size={13}/> PRAKIRTI / SIGNAL DESK</span><i>DATA SNAPSHOT</i></div>
+          <div className="pe-sidecar-feature">
+            <small>Latest modelled air estimate</small>
+            <strong>{air.loading ? "…" : air.error ? "Unavailable" : latestAir?.us_aqi != null ? fmt(latestAir.us_aqi) : "—"}</strong>
+            <span>US AQI · {latestAir ? stamp(latestAir.observed_at) : "No observation returned"}</span>
+          </div>
+          <div className="pe-sidecar-grid">
+            <div><small>India event records</small><b>{events.loading ? "…" : events.error ? "—" : fmt(indiaEvents)}</b></div>
+            <div><small>Species records</small><b>{bio.loading ? "…" : bio.error ? "—" : fmt(bio.data.length)}</b></div>
+          </div>
+          <div className="pe-sidecar-foot"><ShieldCheck size={13}/> Source-aware · Coverage varies by dataset</div>
+        </aside>
         <div className="pe-hero-caption">INDIA’S LIVING LANDSCAPES</div>
       </section>
 
@@ -77,6 +90,36 @@ export default function HomeV2({ useData, setMeta }: { useData: any; useOpenAQ?:
           </Link>
         )}</div>
         <p className="pe-data-note">Figures reflect the latest query window or the stated assessment edition. Coverage and update frequency vary by source; missing data is not treated as zero.</p>
+      </section>
+
+      <section className="pe-intelligence" aria-labelledby="pe-intelligence-title">
+        <div className="pe-intelligence-heading">
+          <div><span className="pe-kicker-dark">THE INTELLIGENCE WORKSPACE</span><h2 id="pe-intelligence-title">A clearer read on the signals.</h2></div>
+          <p>Connected environmental datasets, brought into one calm workspace. These are live database snapshots, not AI-generated forecasts or verified impact estimates.</p>
+        </div>
+        <div className="pe-widget-grid">
+          <article className="pe-widget pe-widget-feature">
+            <div className="pe-widget-top"><span><Activity size={14}/> DATA PULSE</span><i>CONNECTED SOURCES</i></div>
+            <strong>{[air,weather,events,bio,water,forest,fires].filter((x:any)=>!x.loading&&!x.error).length}<small> / 7</small></strong>
+            <h3>Dataset queries available</h3>
+            <p>Availability reflects successful page queries in this session. It does not certify provider freshness or national coverage.</p>
+            <Link to="/live-feeds/">Review source health <ArrowUpRight size={14}/></Link>
+          </article>
+          <article className="pe-widget">
+            <div className="pe-widget-top"><span><Leaf size={14}/> BIODIVERSITY</span><i>GBIF</i></div>
+            <strong>{bio.loading ? "…" : bio.error ? "—" : fmt(bio.data.length)}</strong>
+            <h3>Occurrence records</h3>
+            <p>Rows returned in the current query window. Records are not a census of species.</p>
+            <Link to="/biodiversity/">Explore biodiversity <ArrowUpRight size={14}/></Link>
+          </article>
+          <article className="pe-widget">
+            <div className="pe-widget-top"><span><Flame size={14}/> SATELLITE FIRE</span><i>NASA FIRMS</i></div>
+            <strong>{fires.loading ? "…" : fires.error ? "—" : fmt(fires.data.length)}</strong>
+            <h3>Detection records</h3>
+            <p>Thermal anomalies are satellite detections, not ground-confirmed fire incidents.</p>
+            <Link to="/forest-fires/">Open fire monitoring <ArrowUpRight size={14}/></Link>
+          </article>
+        </div>
       </section>
 
       <section className="pe-stories">
