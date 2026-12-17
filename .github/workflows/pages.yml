@@ -1,6 +1,8 @@
 name: Deploy Prakirti Bharat React app to GitHub Pages
 on:
-  push:
+  workflow_run:
+    workflows: [Replace Prakirti Bharat application from connected source archive]
+    types: [completed]
     branches: [main]
   workflow_dispatch:
 permissions:
@@ -12,7 +14,6 @@ concurrency:
   cancel-in-progress: false
 jobs:
   build:
-    if: hashFiles('package.json') != ''
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
