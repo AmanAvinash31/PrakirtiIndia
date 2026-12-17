@@ -2,6 +2,7 @@ import { usgsEarthquakeConnector } from "../_shared/connectors/usgs-earthquakes.
 import { nasaEonetConnector } from "../_shared/connectors/nasa-eonet.ts";
 import { gbifConnector } from "../_shared/connectors/gbif.ts";
 import { openMeteoConnector } from "../_shared/connectors/open-meteo.ts";
+import { createNasaFirmsConnector } from "../_shared/connectors/nasa-firms.ts";
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -312,28 +313,30 @@ async function syncOpenAQ() {
 }
 
 async function syncFirms() {
-  const source="nasa_firms"; await registerSource(source,"NASA FIRMS Active Fire Data","https://firms.modaps.eosdis.nasa.gov/","fire");
+  const source="nasa_firms";
+  await registerSource(source,"NASA FIRMS Active Fire Data","https://firms.modaps.eosdis.nasa.gov/","fire");
   const key=Deno.env.get("NASA_FIRMS_MAP_KEY");
-  if(!key) { await markSourceSkipped(source,"NASA_FIRMS_MAP_KEY is not configured"); return {source,status:"skipped",reason:"NASA_FIRMS_MAP_KEY is not configured"}; }
-  const gate=await shouldRun(source); if(gate) return {source,status:"skipped",reason:gate};
-  const run=await logStart(source); let fetched=0,inserted=0;
+  if(!key) {
+    await markSourceSkipped(source,"NASA_FIRMS_MAP_KEY is not configured");
+    return {source,status:"skipped",reason:"NASA_FIRMS_MAP_KEY is not configured"};
+  }
+  const gate=await shouldRun(source);
+  if(gate) return {source,status:"skipped",reason:gate};
+  const run=await logStart(source);
+  let fetched=0,inserted=0;
   try {
-    const url=`https://firms.modaps.eosdis.nasa.gov/api/area/csv/${key}/VIIRS_SNPP_NRT/68,6,98,36/1`;
-    const res=await fetch(url); if(!res.ok) throw new Error("NASA FIRMS failed: "+res.status);
-    const csvText=(await res.text()).replace(/^\uFEFF/,"").trim();
-    const csv=csvText?csvText.split(/\r?\n/):[];
-    const headers=(csv.shift()??"").split(",").map((h:string)=>h.trim());
-    const requiredHeaders=["latitude","longitude","acq_date","acq_time","satellite"];
-    const missingHeaders=requiredHeaders.filter(h=>!headers.includes(h));
-    if(missingHeaders.length) throw new Error("NASA FIRMS returned an unexpected response; missing CSV columns: "+missingHeaders.join(", ")+". Response begins: "+csvText.slice(0,220));
-    const rows=csv.filter(line=>line.trim().length>0).map(line=>{const v=line.split(",");const o=Object.fromEntries(headers.map((h,i)=>[h,v[i]]));const lat=Number(o.latitude),lon=Number(o.longitude);const dt=String(o.acq_date??"")+"T"+String(o.acq_time??"0000").padStart(4,"0").slice(0,2)+":"+String(o.acq_time??"0000").padStart(4,"0").slice(2,4)+":00Z";return {source_id:source,external_id:[o.latitude,o.longitude,o.acq_date,o.acq_time,o.satellite].join("_"),latitude:lat,longitude:lon,detected_at:dt,confidence:o.confidence??null,brightness:o.bright_ti4?Number(o.bright_ti4):null,satellite:o.satellite??null,instrument:o.instrument??null,frp:o.frp?Number(o.frp):null,country_code:"IN",raw_data:o};}).filter((r:any)=>Number.isFinite(r.latitude)&&Number.isFinite(r.longitude)&&!Number.isNaN(Date.parse(r.detected_at)));
-    fetched=rows.length; inserted=await upsert("fire_detections",rows,"source_id,external_id");
-    const metadata={sensor:"VIIRS_SNPP_NRT",area:{west:68,south:6,east:98,north:36},day_range:1,empty_result:rows.length===0,validated_csv_headers:headers};
+    const connector=createNasaFirmsConnector(key);
+    const {records,metadata}=await connector.fetch();
+    fetched=records.length;
+    inserted=await upsert("fire_detections",records,"source_id,external_id");
     await logFinish(run,source,"success",fetched,inserted,undefined,metadata);
-    return {source,status:"success",fetched,inserted,empty_result:rows.length===0,metadata};
-  } catch(e) { const msg=String(e); await logFinish(run,source,"failed",fetched,inserted,msg); throw e; }
+    return {source,status:"success",fetched,inserted,empty_result:records.length===0,metadata};
+  } catch(e) {
+    const msg=String(e);
+    await logFinish(run,source,"failed",fetched,inserted,msg);
+    throw e;
+  }
 }
-
 function parseCsvRows(text:string):string[][] {
   const rows:string[][]=[]; let row:string[]=[]; let cell=""; let quoted=false;
   for(let i=0;i<text.length;i++){
