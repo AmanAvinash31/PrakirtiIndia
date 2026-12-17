@@ -1,5 +1,9 @@
 name: Deploy Prakirti Bharat React app to GitHub Pages
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'tests/database.test.ts'
   workflow_run:
     workflows: [Replace Prakirti Bharat application from connected source archive]
     types: [completed]
