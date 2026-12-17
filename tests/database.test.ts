@@ -51,3 +51,5 @@ test('PostgreSQL migration and PostGIS with actual archived data', async () => {
     await pg.close()
   }
 })
+
+// Exercise the latest Supabase-backed content integration in the production build.
