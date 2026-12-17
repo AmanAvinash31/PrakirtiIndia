@@ -78,7 +78,7 @@ function useData<T extends EnvironmentalTable>(table:T,orderColumn="observed_at"
 function useOpenAQ(){const[data,D]=useState<Awaited<ReturnType<typeof fetchOpenAQLatest>>>([]);const[loading,L]=useState(true);const[error,E]=useState("");useEffect(()=>{const controller=new AbortController();let live=true;L(true);E("");fetchOpenAQLatest(250,controller.signal).then(rows=>{if(live)D(rows)}).catch(reason=>{if(!live||controller.signal.aborted)return;E(reason instanceof Error?reason.message:"Unable to load ground-monitor data.")}).finally(()=>{if(live)L(false)});return()=>{live=false;controller.abort()}},[]);return{data,loading,error};}
 function Insights(){
 useEffect(()=>{updatePageMeta("India Environmental Intelligence | Prakirti Bharat","Explore modelled air-quality estimates, ground-monitor measurements, weather, natural events, fire detections and biodiversity records across India.","/insights/");},[]);
-const air=useData("air_quality_readings"),weather=useData("weather_readings"),events=useData("natural_events","event_date"),bio=useData("biodiversity_observations"),fires=useData("fire_detections","detected_at"),openaq=useOpenAQ(),water=useData("water_quality_observations","sample_date",2000),forest=useData("forest_cover_assessments","forest_cover_2023_km2",100);
+const air=useData("air_quality_readings"),weather=useData("weather_readings"),events=useData("natural_events","event_date"),bio=useData("biodiversity_observations"),fires=useData("fire_detections","detected_at"),openaq=useOpenAQ(),water=useData("water_quality_observations","sampled_at",2000),forest=useData("forest_cover_assessments","forest_cover_2023_km2",100);
 const[sourceRows,setSourceRows]=useState<R[]>([]),[sourceLoading,setSourceLoading]=useState(true),[sourceError,setSourceError]=useState("");
 useEffect(()=>{let active=true;const load=async()=>{const{data,error}=await supabase.from("data_sources").select("id,name,category,enabled,last_status,last_success_at,sync_frequency_minutes,next_sync_at,consecutive_failures").eq("enabled",true).order("category");if(!active)return;setSourceRows((data??[]) as R[]);setSourceError(error?"Source status is temporarily unavailable.":"");setSourceLoading(false);};void load();return()=>{active=false;}},[]);
 
@@ -126,7 +126,7 @@ const latestGround=openaq.data.map(r=>r.observed_at).filter(Boolean).sort().slic
 const allErrors=[air.error,weather.error,events.error,bio.error,fires.error,openaq.error,water.error,forest.error].filter(Boolean);
 const waterStates=new Set(water.data.map((r:R)=>r.state).filter(Boolean));
 const waterParameters=new Set(water.data.map((r:R)=>r.parameter_name).filter(Boolean));
-const waterLatest=water.data.filter((r:R)=>r.sample_date).sort((a:R,b:R)=>Date.parse(b.sample_date)-Date.parse(a.sample_date))[0];
+const waterLatest=water.data.filter((r:R)=>r.sampled_at).sort((a:R,b:R)=>Date.parse(b.sampled_at)-Date.parse(a.sampled_at))[0];
 const forestNational=forest.data.find((r:R)=>r.is_national_total);
 const forestStates=forest.data.filter((r:R)=>!r.is_national_total);
 const forestDeclines=forestStates.filter((r:R)=>Number(r.forest_cover_change_km2)<0).length;
@@ -242,7 +242,7 @@ return <main id="main-content" className="insights-v2 insights-command">
 <div className="insights-evidence-unit">parameter measurements stored</div>
 <p>CPCB observations published through the National Water Data Portal. Each row represents a parameter result, not a unique water body or real-time sensor.</p>
 <div className="insights-evidence-facts"><span><b>{water.loading?"—":waterStates.size}</b> states represented</span><span><b>{water.loading?"—":waterParameters.size}</b> parameters recorded</span></div>
-<div className="insights-evidence-caveat"><Clock3 size={15}/><span>Latest sample date: {water.loading?"checking…":waterLatest?.sample_date?new Date(waterLatest.sample_date).toLocaleDateString("en-IN",{timeZone:"UTC",day:"2-digit",month:"short",year:"numeric"}):"not available"}. Sampling date is not ingestion date.</span></div>
+<div className="insights-evidence-caveat"><Clock3 size={15}/><span>Latest sample date: {water.loading?"checking…":waterLatest?.sampled_at?new Date(waterLatest.sampled_at).toLocaleDateString("en-IN",{timeZone:"UTC",day:"2-digit",month:"short",year:"numeric"}):"not available"}. Sampling date is not ingestion date.</span></div>
 <a href="https://nwdp.nwic.gov.in/en/organization/cpcb" target="_blank" rel="noreferrer">CPCB datasets on NWDP <ArrowUpRight size={14}/></a>
 {water.error&&<small className="insights-evidence-error">Water observations could not be loaded from the database.</small>}
 </article>
