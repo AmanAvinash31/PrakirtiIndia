@@ -525,10 +525,30 @@ Deno.serve(async (req:Request)=>{
     const hash=await sha256(supplied);
     const authRes=await db(`environmental_sync_auth?select=token_hash&token_hash=eq.${hash}&active=eq.true`);
     if(!authRes.ok || (await authRes.json()).length===0) return json({error:"Unauthorized"},401);
-    const results=[]; const errors=[];
-    for(const fn of [syncOpenMeteo,syncEonet,syncGbif,syncUsgsEarthquakes,syncOpenAQ,syncFirms,syncCpcbWaterQuality]) {
-      try { results.push(await fn()); } catch(e) { errors.push(String(e)); }
+    // Database-backed lease prevents scheduled and manual invocations from
+    // processing the same providers concurrently. It expires if execution dies.
+    const ownerToken=crypto.randomUUID();
+    const lockRes=await db("rpc/acquire_ingestion_run_lock",{
+      method:"POST",
+      body:JSON.stringify({p_lock_key:"environmental-sync",p_owner_token:ownerToken,p_lease_seconds:600})
+    });
+    if(!lockRes.ok) return json({error:"Unable to acquire ingestion run lock",detail:(await lockRes.text()).slice(0,500)},503);
+    const acquired=await lockRes.json();
+    if(acquired!==true) return json({ok:false,status:"already_running",message:"An environmental ingestion run is already active. Retry after it completes."},409);
+
+    try {
+      const results=[]; const errors=[];
+      for(const fn of [syncOpenMeteo,syncEonet,syncGbif,syncUsgsEarthquakes,syncOpenAQ,syncFirms,syncCpcbWaterQuality]) {
+        try { results.push(await fn()); } catch(e) { errors.push(String(e)); }
+      }
+      return json({ok:errors.length===0,results,errors,completed_at:new Date().toISOString()},errors.length?207:200);
+    } finally {
+      try {
+        await db("rpc/release_ingestion_run_lock",{
+          method:"POST",
+          body:JSON.stringify({p_lock_key:"environmental-sync",p_owner_token:ownerToken})
+        });
+      } catch(e) { console.error("Unable to release environmental ingestion lock:",e); }
     }
-    return json({ok:errors.length===0,results,errors,completed_at:new Date().toISOString()},errors.length?207:200);
   } catch(e) { return json({error:"Sync failed",detail:String(e)},500); }
 });
