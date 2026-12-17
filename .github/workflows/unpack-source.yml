@@ -1,15 +1,12 @@
-name: Extract connected Prakirti Bharat source
-
+name: Replace Prakirti Bharat application from connected source archive
 on:
   push:
     branches: [main]
     paths:
       - "Prakirti-Bharat-Connected.zip"
   workflow_dispatch:
-
 permissions:
   contents: write
-
 jobs:
   extract-and-commit:
     runs-on: ubuntu-latest
@@ -18,7 +15,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           persist-credentials: true
-      - name: Extract connected website source
+      - name: Extract and integrate application source
         shell: bash
         run: |
           set -euo pipefail
@@ -28,10 +25,19 @@ jobs:
           unzip -q "$archive" -d /tmp/prakirti-connected
           source_dir="/tmp/prakirti-connected/prakirti-bharat"
           test -f "$source_dir/package.json"
-          rm -rf src public shared tests scripts server
+          test -f "$source_dir/supabase/migrations/20261217183108_prakirti_bharat_v2_core_schema.sql"
+          test -f "$source_dir/supabase/migrations/20261217183321_prakirti_v2_foreign_key_indexes.sql"
+          rm -rf src public shared tests scripts server admin assets data docs
+          rm -f 404.html robots.txt sitemap.xml
           rm -f package.json package-lock.json tsconfig.json vite.config.ts index.html README.md .env.example .gitignore vercel.json
-          # Keep the already-connected production Supabase migrations and Edge Functions.
-          rsync -a --exclude='.git/' --exclude='supabase/' "$source_dir/" ./
+          rsync -a --delete --exclude='.git/' --exclude='supabase/' --exclude='CNAME' --exclude='LICENSE' "$source_dir/" ./
+          mkdir -p supabase/migrations supabase/functions/ingest
+          cp "$source_dir/supabase/migrations/20261217183108_prakirti_bharat_v2_core_schema.sql" supabase/migrations/
+          cp "$source_dir/supabase/migrations/20261217183321_prakirti_v2_foreign_key_indexes.sql" supabase/migrations/
+          cp "$source_dir/supabase/seed.sql" supabase/seed_prakirti_v2.sql
+          cp "$source_dir/supabase/schedule.sql" supabase/schedule_prakirti_v2.sql
+          cp "$source_dir/supabase/config.toml" supabase/config.toml
+          rsync -a --delete "$source_dir/supabase/functions/ingest/" supabase/functions/ingest/
           rm -f "$archive"
       - name: Commit extracted website
         shell: bash
@@ -44,5 +50,5 @@ jobs:
             echo "No source changes."
             exit 0
           fi
-          git commit -m "Use connected Prakirti Bharat base website"
+          git commit -m "Replace Prakirti Bharat with connected V2 application"
           git push
